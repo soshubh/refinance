@@ -65,8 +65,36 @@
       else if (!paused && animation._mapPaused) { animation.play(); animation._mapPaused = false; }
     });
   }
-  card.addEventListener("mouseenter", function () { setPaused(true); });
-  card.addEventListener("mouseleave", function () { setPaused(false); });
+  var mobileLayout = window.matchMedia("(max-width:700px)");
+  var hoverInput = window.matchMedia("(hover:hover) and (pointer:fine)");
+  var tappedPause = false, hoveredPause = false, offscreenPause = mobileLayout.matches;
+  function syncPause() { setPaused(tappedPause || hoveredPause || offscreenPause); }
+  card.addEventListener("mouseenter", function () {
+    if (hoverInput.matches) { hoveredPause = true; syncPause(); }
+  });
+  card.addEventListener("mouseleave", function () { hoveredPause = false; syncPause(); });
+  card.addEventListener("click", function () {
+    if (mobileLayout.matches || !hoverInput.matches) {
+      tappedPause = !tappedPause;
+      card.setAttribute("aria-pressed", String(tappedPause));
+      syncPause();
+    }
+  });
+  card.setAttribute("tabindex", "0");
+  card.setAttribute("role", "button");
+  card.setAttribute("aria-label", "Refinancing story. Tap to pause or resume stories.");
+  card.setAttribute("aria-pressed", "false");
+  card.addEventListener("keydown", function (event) {
+    if (event.key === "Enter" || event.key === " ") { event.preventDefault(); tappedPause = !tappedPause; card.setAttribute("aria-pressed", String(tappedPause)); syncPause(); }
+  });
+  if (window.IntersectionObserver) {
+    new IntersectionObserver(function (entries) {
+      offscreenPause = mobileLayout.matches && !entries[0].isIntersecting;
+      syncPause();
+    }, { threshold: 0.15 }).observe(root);
+  } else { offscreenPause = false; }
+  mobileLayout.addEventListener("change", function () { tappedPause = false; offscreenPause = false; syncPause(); });
+  syncPause();
 
   // ---- map dots ----
   var bits = (function () {
@@ -219,6 +247,13 @@
       '<div class="grm-save"><small>Saved by refinancing</small><span class="grm-amt">' + fmt.format(0) + "</span></div></div>" +
       '<div class="grm-comparisons"><div><div class="grm-enough">That\'s enough for…</div><div class="grm-items">' + items + "</div></div></div>" +
       '<div class="grm-progress"><i></i></div>';
+    if (mobileLayout.matches) {
+      card.querySelector(".grm-comparisons").classList.add("is-visible");
+      card.querySelectorAll(".grm-item").forEach(function (item) {
+        item.style.opacity = "1";
+        item.style.transform = "none";
+      });
+    }
   }
 
   async function prepareRoute(s, origin) {
@@ -240,7 +275,7 @@
     conn.setAttribute("d", "");
     var bar = card.querySelector(".grm-progress i");
     anim(bar, [{ width: "0%" }, { width: "100%" }], { duration: total, easing: "linear" });
-    await anim(card, [{ opacity: 0, transform: "translate(-50%,12px) scale(.99)" }, { opacity: 1, transform: "translate(-50%,0) scale(1)" }], { duration: 750, easing: "cubic-bezier(.22,1,.36,1)" });
+    await anim(card, [{ opacity: 0, transform: mobileLayout.matches ? "translateX(-50%)" : "translate(-50%,12px) scale(.99)" }, { opacity: 1, transform: "translate(-50%,0) scale(1)" }], { duration: 750, easing: "cubic-bezier(.22,1,.36,1)" });
     var amt = card.querySelector(".grm-amt");
     await countUp(amt, s.saved, 1100, function (v) { return fmt.format(v); });
     anim(amt, [{ transform: "scale(1)" }, { transform: "scale(1.12)" }, { transform: "scale(1)" }], { duration: 350 });
@@ -250,7 +285,7 @@
     for (var i = 0; i < items.length; i++) {
       await wait(420);
       var it = items[i], cnt = it.querySelector(".grm-count"), n = +cnt.dataset.n;
-      anim(it, [{ opacity: 0, transform: "scale(.6)" }, { opacity: 1, transform: "scale(1.08)", offset: .7 }, { opacity: 1, transform: "scale(1)" }], { duration: 420, easing: "ease-out" });
+      if (!mobileLayout.matches) anim(it, [{ opacity: 0, transform: "scale(.6)" }, { opacity: 1, transform: "scale(1.08)", offset: .7 }, { opacity: 1, transform: "scale(1)" }], { duration: 420, easing: "ease-out" });
       if (n > 1) countUp(cnt, n, 700, function (v) { return "×" + num.format(v); }); else cnt.textContent = "×1";
       await wait(380);
     }
@@ -263,7 +298,7 @@
       })();
     });
     tracking = null;
-    await anim(card, [{ opacity: 1, transform: "translate(-50%,0) scale(1)" }, { opacity: 0, transform: "translate(-50%,8px) scale(.99)" }], { duration: 500, easing: "cubic-bezier(.4,0,.2,1)" });
+    await anim(card, [{ opacity: 1, transform: "translate(-50%,0) scale(1)" }, { opacity: 0, transform: mobileLayout.matches ? "translateX(-50%)" : "translate(-50%,8px) scale(.99)" }], { duration: 500, easing: "cubic-bezier(.4,0,.2,1)" });
     pin.remove();
     arc.remove();
     if (destinationLabel) { destinationLabel.remove(); destinationLabel = null; }
@@ -282,6 +317,9 @@
 
     while (true) {
       if (document.hidden) await new Promise(function (r) { document.addEventListener("visibilitychange", r, { once: true }); });
+      await new Promise(function (resolve) {
+        (function waitUntilVisible() { if (!offscreenPause) resolve(); else requestAnimationFrame(waitUntilVisible); })();
+      });
       var next = nextJourney(current.index + 1, current.originIndex + 1);
       var routePromise = prepareRoute(current.person, current.origin);
       await story(current.person, 6850, routePromise);

@@ -42,6 +42,13 @@ document.querySelectorAll('.student-review').forEach(card=>{
  const quote=card.querySelector(':scope > p');
  const person=card.querySelector('.person');
  const name=person?.querySelector('strong');
+ const avatar=person?.querySelector('.avatar');
+ if(avatar){
+  const photo=document.createElement('img');
+  photo.src=card.dataset.profilePhoto || 'assets/hero-insight-outcome-portrait.png';
+  photo.alt=''; photo.loading='lazy'; photo.decoding='async';
+  avatar.replaceChildren(photo);
+ }
  card.querySelector('a')?.remove();
  if(quote)quote.classList.add('testimonial-quote');
  if(name){
@@ -252,4 +259,74 @@ document.querySelectorAll('.logo-marquee-track').forEach(track => {
  const duplicate = track.children[1];
  duplicate.setAttribute('aria-hidden', 'true');
  duplicate.inert = true;
+});
+
+// Native touch scrolling; pointer dragging adds the same control for mouse users.
+document.querySelectorAll('.logo-marquee').forEach(row => {
+ row.tabIndex = 0;
+ const track = row.querySelector('.logo-marquee-track');
+ const group = track.firstElementChild;
+ const motionPreference = window.matchMedia('(prefers-reduced-motion:reduce)');
+ let drag = null, touching = false, hovered = false, resumeAt = 0, previousTime = 0, scrollRemainder = 0;
+ const direction = row.closest('.community-employers') ? -1 : 1;
+ function ensureCoverage() {
+  const span = group.getBoundingClientRect().width;
+  if (!span) return;
+  while (track.scrollWidth < row.clientWidth + span * 2) {
+   const clone = group.cloneNode(true);
+   clone.setAttribute('aria-hidden', 'true'); clone.inert = true;
+   track.append(clone);
+  }
+  if (row.scrollLeft === 0) row.scrollLeft = span;
+ }
+ ensureCoverage();
+ if (window.ResizeObserver) new ResizeObserver(ensureCoverage).observe(row);
+ row.addEventListener('pointerenter', event => { if (event.pointerType === 'mouse') hovered = true; });
+ row.addEventListener('pointerleave', () => { hovered = false; resumeAt = performance.now() + 600; });
+ row.addEventListener('pointerdown', () => { touching = true; });
+ const releaseTouch = () => { touching = false; resumeAt = performance.now() + 1200; };
+ row.addEventListener('pointerup', releaseTouch);
+ row.addEventListener('pointercancel', releaseTouch);
+ row.addEventListener('wheel', () => { resumeAt = performance.now() + 1500; }, { passive: true });
+ function autoScroll(time) {
+  const elapsed = previousTime ? Math.min(time - previousTime, 50) : 0;
+  previousTime = time;
+  if (!document.hidden && !motionPreference.matches && !drag && !touching && !hovered && !row.matches(':focus-visible') && time >= resumeAt) {
+   const span = group.getBoundingClientRect().width;
+   if (span > 0) {
+    scrollRemainder += elapsed * .025;
+    const pixels = Math.floor(scrollRemainder);
+    scrollRemainder -= pixels;
+    let next = row.scrollLeft + direction * pixels;
+    if (next >= span * 2) next -= span;
+    if (next < span) next += span;
+    row.scrollLeft = next;
+   }
+  }
+  requestAnimationFrame(autoScroll);
+ }
+ requestAnimationFrame(autoScroll);
+ row.addEventListener('pointerdown', event => {
+  if (event.pointerType !== 'mouse' || event.button !== 0) return;
+  drag = { x: event.clientX, scroll: row.scrollLeft, moved: false };
+  row.setPointerCapture(event.pointerId);
+ });
+ row.addEventListener('pointermove', event => {
+  if (!drag) return;
+  const distance = event.clientX - drag.x;
+  if (Math.abs(distance) > 4) drag.moved = true;
+  if (drag.moved) {
+   row.classList.add('is-dragging');
+   row.scrollLeft = drag.scroll - distance;
+  }
+ });
+ const finish = () => { row.classList.remove('is-dragging'); drag = null; };
+ row.addEventListener('pointerup', finish);
+ row.addEventListener('pointercancel', finish);
+ row.addEventListener('lostpointercapture', finish);
+ row.addEventListener('keydown', event => {
+  if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+  event.preventDefault();
+  row.scrollBy({ left: event.key === 'ArrowRight' ? 180 : -180, behavior: window.matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
+ });
 });
