@@ -769,3 +769,62 @@ dialog .actions { justify-content: flex-end; }
   font-weight: 600;
   line-height: 1.3;
 }
+
+.calculator { --slider-track: var(--footer-bg); --slider-thumb: var(--footer-bg); }
+.calculator input[type=range] {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 24px;
+  background: transparent;
+  cursor: pointer;
+}
+.calculator input[type=range]::-webkit-slider-runnable-track {
+  height: 6px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--slider-track);
+}
+.calculator input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  margin-top: -6px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--slider-thumb);
+}
+.calculator input[type=range]::-moz-range-track,
+.calculator input[type=range]::-moz-range-progress {
+  height: 6px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--slider-track);
+}
+.calculator input[type=range]::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--slider-thumb);
+}
+
+.calculator .calc-paths button {
+  border-color: var(--footer-bg);
+  color: var(--footer-bg);
+}
+.calculator .calc-paths button[aria-pressed=true] { color: var(--surface); }
+
+.contact-whatsapp img, .booking-cta .contact-whatsapp img { filter: none; object-fit: contain; width: 24px; height: 24px; flex-basis: 24px; }
+
+.calculator { --slider-track: #e8e6ed; --slider-thumb: var(--brand); }
+.calculator .calc-paths button[aria-pressed=true] {
+  background: var(--soft);
+  border-color: var(--brand);
+  color: var(--brand-dark);
+}
+.calculator input[type=range]::-webkit-slider-runnable-track {
+  background: linear-gradient(to right, var(--brand) 0 var(--slider-progress, 0%), var(--slider-track) var(--slider-progress, 0%) 100%);
+}
+.calculator input[type=range]::-moz-range-track { background: var(--slider-track); }
+.calculator input[type=range]::-moz-range-progress { background: var(--brand); }

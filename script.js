@@ -4,6 +4,11 @@ let loanCurrency='INR',displayCurrency='INR',path='INR';
 const money=(value,currency=loanCurrency)=>new Intl.NumberFormat(currency==='INR'?'en-IN':'en-US',{style:'currency',currency,maximumFractionDigits:0}).format(value);
 function payment(p,r,n){const m=r/1200;return m===0?p/n:p*m/(1-Math.pow(1+m,-n));}
 function updateCalculator(){
+form.querySelectorAll('input[type="range"]').forEach(slider=>{
+  const min=Number(slider.min)||0, max=Number(slider.max)||100;
+  const progress=max>min?((Number(slider.value)-min)/(max-min))*100:0;
+  slider.style.setProperty('--slider-progress',`${Math.max(0,Math.min(100,progress))}%`);
+});
  document.querySelector('#years-label').textContent=years.value+' yrs';document.querySelector('#rate-label').textContent=Number(newRate.value).toFixed(2)+'%';
  const valid=[amount,rate,months].every(el=>el.value!==''&&el.validity.valid);const conversion=path==='CONVERT';const needsDisplayFX=displayCurrency!==loanCurrency;document.querySelector('#fx-field').hidden=!(conversion||needsDisplayFX);const savingsFxNote=document.querySelector('#savings-fx-note');savingsFxNote.hidden=!needsDisplayFX;savingsFxNote.textContent='Converted using example rate ₹'+fx.value+' per USD; not a live quote.';
  document.querySelectorAll('.calc-highlights span').forEach(el => el.textContent = '');
