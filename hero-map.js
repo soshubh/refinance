@@ -1,25 +1,32 @@
 (function () {
   /* ---------- edit stories here ---------- */
-  var ORIGIN = { label: "INDIA", lat: 28.61, lon: 77.21 };
+  var ORIGINS = [
+    { label: "India", lat: 28.61, lon: 77.21 },
+    { label: "South Africa", lat: -26.20, lon: 28.04 },
+    { label: "Bangladesh", lat: 23.81, lon: 90.41 },
+    { label: "UK", lat: 51.52, lon: -0.13 },
+    { label: "Sri Lanka", lat: 6.93, lon: 79.86 }
+  ];
+  var ORIGIN = ORIGINS[0];
   var STORIES = [
-    { name: "Shubh", uni: "Harvard University", degree: "BSc", city: "Boston", lat: 42.37, lon: -71.12,
-      photo: "", colors: ["#5b3df5", "#b06cff"], saved: 50000,
-      oldRate: "11.5%", newRate: "9.1%",            // sample — replace with real figures
-      items: [ { e: "🚗", label: "new Tesla", unit: 42000 },
-               { e: "✈️", label: "flights home", unit: 1200 },
-               { e: "☕", label: "lattes", unit: 5 } ] },
-    { name: "Ananya", uni: "University of Toronto", degree: "MSc", city: "Toronto", lat: 43.66, lon: -79.40,
-      photo: "", colors: ["#ff7a59", "#ffb547"], saved: 15000,
+    { name: "Shubh", uni: "Harvard University", degree: "BSc", city: "Boston", country: "USA", lat: 42.37, lon: -71.12,
+      photo: "assets/hero-insight-outcome-portrait.png", colors: ["#5b3df5", "#b06cff"], saved: 50000,
+      oldRate: "11.5%", newRate: "9.1%",
+      items: [ { icon: "car", label: "new Tesla", unit: 42000 },
+               { icon: "plane", label: "flights home", unit: 1200 },
+               { icon: "coffee", label: "lattes", unit: 5 } ] },
+    { name: "Ananya", uni: "University of Toronto", degree: "MSc", city: "Toronto", country: "Canada", lat: 43.66, lon: -79.40,
+      photo: "assets/hero-insight-outcome-portrait.png", colors: ["#ff7a59", "#ffb547"], saved: 15000,
       oldRate: "12.0%", newRate: "9.8%",
-      items: [ { e: "🌍", label: "world trip with family", unit: 12000 },
-               { e: "🍕", label: "pizza nights", unit: 20 },
-               { e: "🎧", label: "premium headphones", unit: 300 } ] },
-    { name: "Arjun", uni: "University of London", degree: "MSc", city: "London", lat: 51.52, lon: -0.13,
-      photo: "", colors: ["#12a150", "#5bd6a0"], saved: 30000,
+      items: [ { icon: "globe", label: "world trip with family", unit: 12000 },
+               { icon: "pizza", label: "pizza nights", unit: 20 },
+               { icon: "headphones", label: "premium headphones", unit: 300 } ] },
+    { name: "Arjun", uni: "University of London", degree: "MSc", city: "London", country: "UK", lat: 51.52, lon: -0.13,
+      photo: "assets/hero-insight-outcome-portrait.png", colors: ["#12a150", "#5bd6a0"], saved: 30000,
       oldRate: "11.8%", newRate: "9.4%",
-      items: [ { e: "🏡", label: "head start on a home deposit", unit: 30000 },
-               { e: "🎟️", label: "concert tickets", unit: 150 },
-               { e: "📚", label: "books", unit: 20 } ] }
+      items: [ { icon: "home", label: "head start on a home deposit", unit: 30000 },
+               { icon: "ticket", label: "concert tickets", unit: 150 },
+               { icon: "book", label: "books", unit: 20 } ] }
   ];
   var CURRENCY = "USD";
   /* --------------------------------------- */
@@ -46,6 +53,21 @@
       arcs = root.querySelector(".grm-arcs"), pins = root.querySelector(".grm-pins"),
       card = root.querySelector(".grm-card"), conn = root.querySelector(".grm-connector path");
 
+  var pausedAt = null, pausedTime = 0;
+  function timelineNow() { return (pausedAt === null ? performance.now() : pausedAt) - pausedTime; }
+  function setPaused(paused) {
+    if (paused === (pausedAt !== null)) return;
+    if (paused) pausedAt = performance.now();
+    else { pausedTime += performance.now() - pausedAt; pausedAt = null; }
+    root.getAnimations({ subtree: true }).forEach(function (animation) {
+      if (card.contains(animation.effect && animation.effect.target)) return;
+      if (paused && animation.playState === "running") { animation.pause(); animation._mapPaused = true; }
+      else if (!paused && animation._mapPaused) { animation.play(); animation._mapPaused = false; }
+    });
+  }
+  card.addEventListener("mouseenter", function () { setPaused(true); });
+  card.addEventListener("mouseleave", function () { setPaused(false); });
+
   // ---- map dots ----
   var bits = (function () {
     var bin = atob(MAP.b64), out = new Uint8Array(MAP.cols * MAP.rows);
@@ -71,8 +93,16 @@
   }
   function place(el, p) { el.style.left = (p.x * 100) + "%"; el.style.top = (p.y * 100) + "%"; }
   function el(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
-  function wait(ms) { return new Promise(function (r) { setTimeout(r, ms * S); }); }
-  function anim(node, kf, o) { o.duration = (o.duration || 400) * S; o.fill = o.fill || "forwards"; return node.animate(kf, o).finished; }
+  function wait(ms) {
+    var started = performance.now();
+    return new Promise(function (resolve) {
+      (function tick() {
+        if (performance.now() - started >= ms * S) resolve();
+        else requestAnimationFrame(tick);
+      })();
+    });
+  }
+  function anim(node, kf, o) { o.duration = (o.duration || 400) * S; o.fill = o.fill || "forwards"; var animation = node.animate(kf, o); if (pausedAt !== null && !card.contains(node)) { animation.pause(); animation._mapPaused = true; } return animation.finished; }
   function avatarHTML(s) {
     return s.photo ? '<img src="' + s.photo + '" alt="">' : s.name.charAt(0);
   }
@@ -88,7 +118,13 @@
     var d = Math.hypot(x1 - x0, y1 - y0), cx = (x0 + x1) / 2, cy = Math.min(y0, y1) - d * 0.28;
     return "M" + x0 + "," + y0 + " Q" + cx + "," + cy + " " + x1 + "," + y1;
   }
+  var destinationLabel = null;
   async function flyArc(s) {
+    if (destinationLabel) destinationLabel.remove();
+    destinationLabel = el("div", "grm-destination-label");
+    destinationLabel.textContent = s.country;
+    place(destinationLabel, pos(s.lat, s.lon));
+    pins.appendChild(destinationLabel);
     var NS = "http://www.w3.org/2000/svg";
     var p = document.createElementNS(NS, "path"); p.setAttribute("class", "grm-arc");
     p.setAttribute("d", arcPath(pos(ORIGIN.lat, ORIGIN.lon), pos(s.lat, s.lon)));
@@ -96,9 +132,11 @@
     var L = p.getTotalLength(); p.style.strokeDasharray = L; p.style.strokeDashoffset = L;
     var comet = document.createElementNS(NS, "circle"); comet.setAttribute("r", 5); comet.setAttribute("class", "grm-comet");
     arcs.appendChild(comet);
-    var dur = 1100 * S, t0 = performance.now();
+    var dur = 1100 * S, t0 = timelineNow();
+    p._startedAt = t0;
     await new Promise(function (done) {
       (function step(t) {
+        t = timelineNow();
         var k = Math.min(1, (t - t0) / dur), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
         p.style.strokeDashoffset = L * (1 - e);
         var pt = p.getPointAtLength(L * e); comet.setAttribute("cx", pt.x); comet.setAttribute("cy", pt.y);
@@ -113,21 +151,18 @@
     if (pinEls[s.city]) pinEls[s.city].remove();
     var pin = el("div", "grm-pin",
       '<div class="grm-ripple"></div><div class="grm-shadow"></div>' +
-      '<div class="grm-stand"><div class="grm-drop">' +
-        '<svg viewBox="0 0 38 52"><path d="M19 51C19 51 3 31 3 19a16 16 0 0 1 32 0c0 12-16 32-16 32z" fill="#fff" stroke="' + s.colors[0] + '" stroke-width="2.5"/></svg>' +
-        '<div class="grm-head" style="background:' + grad(s) + '">' + avatarHTML(s) + "</div>" +
-      "</div></div>");
+      '<div class="grm-stand"><div class="grm-drop"><img class="grm-thumb-pin" src="assets/map-location-pin.png" alt=""></div></div>');
     place(pin, pos(s.lat, s.lon)); pins.appendChild(pin); pinEls[s.city] = pin;
     var drop = pin.querySelector(".grm-drop"), sh = pin.querySelector(".grm-shadow"), rip = pin.querySelector(".grm-ripple");
-    anim(sh, [{ opacity: 0, transform: "translate(-50%,-50%) scale(.2)" }, { opacity: 1, transform: "translate(-50%,-50%) scale(1)" }], { duration: 650, easing: "ease-in" });
+    tracking = pin;
+    requestAnimationFrame(track);
+    anim(sh, [{ opacity: 0 }, { opacity: 1 }], { duration: 450 });
     await anim(drop, [
-      { transform: "translateY(-160px)", opacity: 0 },
-      { transform: "translateY(0)", opacity: 1, offset: .6, easing: "ease-out" },
-      { transform: "translateY(-14px) scaleY(1.04)", offset: .78, easing: "ease-in" },
-      { transform: "translateY(0) scaleY(.92) scaleX(1.06)", offset: .9 },
-      { transform: "translateY(0)" }
-    ], { duration: 800, easing: "cubic-bezier(.5,0,.75,0)" });
-    anim(rip, [{ opacity: .9, transform: "translate(-50%,-50%) scale(.1)" }, { opacity: 0, transform: "translate(-50%,-50%) scale(1.4)" }], { duration: 900, easing: "ease-out" });
+      { transform: "translateY(-32px) scale(.85)", opacity: 0 },
+      { transform: "translateY(2px) scale(1.03)", opacity: 1, offset: .75 },
+      { transform: "translateY(0) scale(1)", opacity: 1 }
+    ], { duration: 550, easing: "cubic-bezier(.22,1,.36,1)" });
+    anim(rip, [{ opacity: .65, transform: "translate(-50%,-50%) scale(.1)" }, { opacity: 0, transform: "translate(-50%,-50%) scale(1)" }], { duration: 750 });
     return pin;
   }
   async function settlePin(pin) {
@@ -141,7 +176,7 @@
   var tracking = null;
   function track() {
     if (!tracking) { conn.setAttribute("d", ""); return; }
-    var R = root.getBoundingClientRect(), h = tracking.querySelector(".grm-head");
+    var R = root.getBoundingClientRect(), h = tracking.querySelector(".grm-thumb-pin");
     if (h) {
       var a = h.getBoundingClientRect(), c = card.getBoundingClientRect();
       var x0 = a.left + a.width / 2 - R.left, y0 = a.bottom + 12 - R.top;
@@ -155,92 +190,108 @@
     var t0 = performance.now(), d = ms * S;
     return new Promise(function (done) {
       (function step(t) {
+        t = performance.now();
         var k = Math.min(1, (t - t0) / d), e = 1 - Math.pow(1 - k, 3);
         node.textContent = format(Math.round(to * e));
         k < 1 ? requestAnimationFrame(step) : done();
       })(t0);
     });
   }
-  function coinBurst(from, to, n) {
-    if (reduce) return;
-    var R = root.getBoundingClientRect(), a = from.getBoundingClientRect(), b = to.getBoundingClientRect();
-    var x0 = a.left + a.width * .5 - R.left, y0 = a.top + a.height * .5 - R.top;
-    var x1 = b.left + b.width / 2 - R.left, y1 = b.top + 18 - R.top;
-    for (var i = 0; i < n; i++) (function (i) {
-      var c = el("div", "grm-coin"); root.appendChild(c);
-      var jx = (Math.random() - .5) * 40, lift = 40 + Math.random() * 30;
-      c.animate([
-        { transform: "translate(" + x0 + "px," + y0 + "px) scale(.6)", opacity: 0 },
-        { transform: "translate(" + ((x0 + x1) / 2 + jx) + "px," + (Math.min(y0, y1) - lift) + "px) scale(1) rotateY(180deg)", opacity: 1, offset: .45 },
-        { transform: "translate(" + x1 + "px," + y1 + "px) scale(.4) rotateY(360deg)", opacity: 0 }
-      ], { duration: 650, delay: i * 70, easing: "cubic-bezier(.4,0,.6,1)", fill: "both" }).finished.then(function () { c.remove(); });
-    })(i);
+  var comparisonPositions = { car: [0,0], plane: [50,0], coffee: [100,0], globe: [0,50], pizza: [50,50], headphones: [100,50], home: [0,100], ticket: [50,100], book: [100,100] };
+  function comparisonIcon(key) {
+    var position = comparisonPositions[key];
+    return '<span class="grm-comparison-photo" style="background-position:' + position[0] + '% ' + position[1] + '%" aria-hidden="true"></span>';
   }
-
   function fillCard(s) {
-    var items = s.items.map(function (it, i) {
+    var items = s.items.map(function (it) {
       var n = Math.max(1, Math.floor(s.saved / it.unit));
-      return '<div class="grm-item">' + (i ? '<div class="grm-or">OR</div>' : '<div class="grm-or">&nbsp;</div>') +
-        '<span class="grm-emoji">' + it.e + '</span><div class="grm-count" data-n="' + n + '">' + (n === 1 ? "1" : "0") + "</div>" +
+      return '<div class="grm-item">' + comparisonIcon(it.icon) + '<div class="grm-count" data-n="' + n + '">' + (n === 1 ? "×1" : "×0") + "</div>" +
         '<div class="grm-label">' + it.label + "</div></div>";
     }).join("");
     card.innerHTML =
       '<div class="grm-top"><div class="grm-avatar" style="background:' + grad(s) + '">' + avatarHTML(s) + "</div>" +
         '<div><div class="grm-name">' + s.name + '</div><div class="grm-uni">' + s.uni + " · " + s.degree + "</div>" +
-        '<div class="grm-route">' + ORIGIN.label.charAt(0) + ORIGIN.label.slice(1).toLowerCase() + " → " + s.city + "</div></div>" +
-        (s.oldRate ? '<div class="grm-rates">Rate <s>' + s.oldRate + "</s><b>" + s.newRate + "</b></div>" : "") +
+        "</div>" +
       "</div>" +
-      '<div class="grm-save"><small>Saved by refinancing</small><span class="grm-amt">' + fmt.format(0) + "</span></div>" +
-      '<div class="grm-enough">That\'s enough for…</div><div class="grm-items">' + items + "</div>" +
+      '<div class="grm-metrics">' +
+      (s.oldRate ? '<div class="grm-rate-row"><span>Interest rate</span><div><s>' + s.oldRate + '</s><strong>' + s.newRate + '</strong></div></div>' : "") +
+      '<div class="grm-save"><small>Saved by refinancing</small><span class="grm-amt">' + fmt.format(0) + "</span></div></div>" +
+      '<div class="grm-comparisons"><div><div class="grm-enough">That\'s enough for…</div><div class="grm-items">' + items + "</div></div></div>" +
       '<div class="grm-progress"><i></i></div>';
   }
 
-  async function story(s, total) {
+  async function prepareRoute(s, origin) {
+    ORIGIN = origin;
+    place(home, pos(origin.lat, origin.lon));
+    home.querySelector(".grm-home-label").textContent = origin.label;
+    arcs.querySelectorAll(".grm-arc.faint").forEach(function (a) { a.remove(); });
     var arc = await flyArc(s);
     var pin = await dropPin(s);
+    return { arc: arc, pin: pin };
+  }
+
+  async function story(s, total, routePromise) {
     // card follows the pin horizontally, clamped
     var px = pos(s.lat, s.lon).x * 100;
     card.style.left = window.matchMedia("(max-width:700px)").matches ? "50%" : Math.max(36, Math.min(64, px)) + "%";
     fillCard(s);
-    tracking = pin; requestAnimationFrame(track);
+    tracking = null;
+    conn.setAttribute("d", "");
     var bar = card.querySelector(".grm-progress i");
     anim(bar, [{ width: "0%" }, { width: "100%" }], { duration: total, easing: "linear" });
-    await anim(card, [{ opacity: 0, transform: "translate(-50%,24px) scale(.96)" }, { opacity: 1, transform: "translate(-50%,0) scale(1)" }], { duration: 450, easing: "cubic-bezier(.2,.9,.3,1.2)" });
+    await anim(card, [{ opacity: 0, transform: "translate(-50%,12px) scale(.99)" }, { opacity: 1, transform: "translate(-50%,0) scale(1)" }], { duration: 750, easing: "cubic-bezier(.22,1,.36,1)" });
     var amt = card.querySelector(".grm-amt");
     await countUp(amt, s.saved, 1100, function (v) { return fmt.format(v); });
     anim(amt, [{ transform: "scale(1)" }, { transform: "scale(1.12)" }, { transform: "scale(1)" }], { duration: 350 });
+    var comparisons = card.querySelector(".grm-comparisons");
+    comparisons.classList.add("is-visible");
     var items = card.querySelectorAll(".grm-item");
     for (var i = 0; i < items.length; i++) {
-      coinBurst(amt, items[i], 5);
       await wait(420);
       var it = items[i], cnt = it.querySelector(".grm-count"), n = +cnt.dataset.n;
       anim(it, [{ opacity: 0, transform: "scale(.6)" }, { opacity: 1, transform: "scale(1.08)", offset: .7 }, { opacity: 1, transform: "scale(1)" }], { duration: 420, easing: "ease-out" });
-      anim(it.querySelector(".grm-emoji"), [{ transform: "rotate(0) translateY(0)" }, { transform: "rotate(-14deg) translateY(-6px)" }, { transform: "rotate(10deg)" }, { transform: "rotate(0)" }], { duration: 600, delay: 200 });
       if (n > 1) countUp(cnt, n, 700, function (v) { return "×" + num.format(v); }); else cnt.textContent = "×1";
       await wait(380);
     }
+    // The card and route belong to the same person and enter together.
+    var route = await routePromise, arc = route.arc, pin = route.pin;
     await wait(2600);
+    await new Promise(function (resolve) {
+      (function holdCard() {
+        if (pausedAt === null) resolve(); else requestAnimationFrame(holdCard);
+      })();
+    });
     tracking = null;
-    await anim(card, [{ opacity: 1, transform: "translate(-50%,0) scale(1)" }, { opacity: 0, transform: "translate(-50%,16px) scale(.97)" }], { duration: 350, easing: "ease-in" });
-    arc.classList.add("faint");
-    settlePin(pin);
-    await wait(250);
+    await anim(card, [{ opacity: 1, transform: "translate(-50%,0) scale(1)" }, { opacity: 0, transform: "translate(-50%,8px) scale(.99)" }], { duration: 500, easing: "cubic-bezier(.4,0,.2,1)" });
+    pin.remove();
+    arc.remove();
+    if (destinationLabel) { destinationLabel.remove(); destinationLabel = null; }
+    conn.setAttribute("d", "");
+
   }
 
+  function nextJourney(index, originIndex) {
+    var origin = ORIGINS[originIndex % ORIGINS.length];
+    var storyIndex = index % STORIES.length;
+    if (STORIES[storyIndex].country === origin.label) storyIndex = (storyIndex + 1) % STORIES.length;
+    return { index: storyIndex, originIndex: originIndex, origin: origin, person: STORIES[storyIndex] };
+  }
   async function loop() {
-    var i = 0;
+    var current = nextJourney(0, 0);
+
     while (true) {
       if (document.hidden) await new Promise(function (r) { document.addEventListener("visibilitychange", r, { once: true }); });
-      // remove the old arc for this city before replaying it
-      await story(STORIES[i], 9000);
-      i = (i + 1) % STORIES.length;
-      if (i === 0) arcs.querySelectorAll(".grm-arc").forEach(function (a) { a.remove(); });
+      var next = nextJourney(current.index + 1, current.originIndex + 1);
+      var routePromise = prepareRoute(current.person, current.origin);
+      await story(current.person, 6850, routePromise);
+      current = next;
     }
   }
   if (reduce) {
     fillCard(STORIES[0]);
     card.style.opacity = '1'; card.style.transform = 'translate(-50%,0)';
     card.querySelector('.grm-amt').textContent = fmt.format(STORIES[0].saved);
+    card.querySelector('.grm-comparisons').classList.add('is-visible');
     card.querySelectorAll('.grm-item').forEach(function(item) {
       item.style.opacity = '1'; item.style.transform = 'none';
       item.querySelector('.grm-count').textContent = '×' + num.format(+item.querySelector('.grm-count').dataset.n);

@@ -530,7 +530,20 @@ dialog .actions { justify-content: flex-end; }
 
 /* White map artwork on the existing purple hero; card retains a light surface. */
 .hero-map { justify-self: center; min-width: 0; max-height: calc(100svh - 140px); }
-@media(min-width:701px) { .hero-map .grm-plane { left: -18%; right: -18%; top: 9%; } }
+@media(min-width:701px) {
+  .hero-map {
+    --grm-map-bleed: 26%;
+    height: min(78svh, 780px);
+    max-height: calc(100svh - var(--header-height) - 48px);
+    aspect-ratio: auto;
+  }
+  .hero-map .grm-plane {
+    left: calc(-1 * var(--grm-map-bleed));
+    right: calc(-1 * var(--grm-map-bleed));
+    top: 10%;
+  }
+  .hero-map .grm-card { bottom: 4%; }
+}
 .grm-head { border: 1px solid #ffffff80; }
 .grm-card { border: 0; border-radius: var(--radius-md); }
 .grm-avatar { border-radius: 50%; }
@@ -541,3 +554,150 @@ dialog .actions { justify-content: flex-end; }
 .grm-amt { color: var(--color-savings-positive); font-weight: 700; }
 @media(max-width:700px) { .hero-map { width: 100%; max-height: none; margin-block: var(--space-3); aspect-ratio: 1/.98; } .grm-plane { left: 0; right: 0; } .grm-card { bottom: 0; padding: 12px; } }
 @media(prefers-reduced-motion:reduce) { .grm-home-dot { animation: none; } }
+
+/* Active route destination uses the same white label treatment as India. */
+.grm-destination-label { position: absolute; transform: translate(-50%, 14px); color: #fff; font-size: .75rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; white-space: nowrap; pointer-events: none; }
+
+/* Quiet, typographic savings card: one highlight and three text comparisons. */
+.grm-card { --grm-surface-muted: #f5f5f7; --grm-divider: #e8e8ed; padding: 20px; }
+.grm-top > div:nth-child(2) { min-width: 0; }
+.grm-route { color: var(--ink); font-weight: 500; letter-spacing: 0; }
+.grm-save { background: var(--grm-surface-muted); border-radius: 12px; margin-top: 18px; padding: 14px; }
+.grm-enough { margin: 18px 0 12px; text-transform: none; letter-spacing: 0; font-weight: 500; font-size: .75rem; }
+.grm-items { gap: 0; }
+.grm-item { background: transparent; border-radius: 0; padding: 0 10px; }
+.grm-item + .grm-item { border-left: 1px solid var(--grm-divider); }
+.grm-count { margin-top: 0; font-size: 1.125rem; font-weight: 600; line-height: 1.3; }
+.grm-label { margin-top: 6px; line-height: 1.4; }
+.grm-progress { margin-top: 18px; height: 2px; background: var(--grm-divider); }
+.grm-progress i { background: var(--ink); }
+@media(max-width:700px) { .grm-card { padding: 16px; } .grm-item { padding-inline: 6px; } }
+
+.grm-home-label { left: 50%; width: max-content; transform: translateX(-50%); white-space: nowrap; text-transform: uppercase; }
+
+.grm-comparison-icon { display: block; width: 24px; height: 24px; margin: 0 auto 10px; color: var(--ink); }
+
+.grm-comparison-photo { display: block; width: 64px; height: 64px; margin: 0 auto 8px; background-image: url("assets/savings-comparisons.png"); background-size: 300% 300%; background-repeat: no-repeat; }
+
+.grm-rate-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--grm-divider); font-size: .75rem; color: var(--grm-muted); }
+.grm-rate-row > div { display: flex; align-items: center; gap: 8px; }
+.grm-rate-row strong { color: var(--color-savings-positive); font-size: .875rem; font-weight: 600; }
+.grm-rate-row s { opacity: .75; }
+.grm-rate-row + .grm-save { margin-top: 12px; }
+
+/* Route graphics stay behind the solid reading surface. */
+.hero-map .grm-stage { z-index: 0; }
+.hero-map .grm-connector { z-index: 1; }
+.hero-map .grm-card { z-index: 2; transition: box-shadow .3s ease; }
+.hero-map .grm-card.is-route-drawing { box-shadow: 0 8px 24px -12px rgba(20,17,43,.2); }
+
+/* Translucent story surface inherits the hero palette. */
+.hero-map .grm-card {
+  --grm-ink: #ffffff;
+  --grm-muted: #eee7ff;
+  --grm-divider: #ffffff30;
+  --grm-surface-muted: #ffffff10;
+  --grm-positive: #adf2c5;
+  background: rgba(57, 25, 116, .48);
+  color: var(--grm-ink);
+  border: 1px solid #ffffff45;
+  box-shadow: 0 16px 40px -24px #180b45a0;
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
+}
+.hero-map .grm-card .grm-amt,
+.hero-map .grm-card .grm-rate-row strong { color: var(--grm-positive); }
+.hero-map .grm-card .grm-progress i { background: #ffffffb3; }
+.hero-map .grm-card .grm-save { border: 1px solid #ffffff16; }
+.hero-map .grm-card.is-route-drawing { box-shadow: 0 8px 24px -12px #180b4540; }
+@supports not (backdrop-filter: blur(20px)) {
+  .hero-map .grm-card { background: rgba(57, 25, 116, .88); }
+}
+
+/* Hidden comparisons do not reserve an empty area in the story card. */
+.grm-comparisons { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows .45s ease, opacity .3s ease; }
+.grm-comparisons > div { min-height: 0; overflow: hidden; }
+.grm-comparisons.is-visible { grid-template-rows: 1fr; opacity: 1; }
+@media(prefers-reduced-motion:reduce) { .grm-comparisons { transition: none; } }
+
+.hero-map .grm-card { transition: left .75s cubic-bezier(.22,1,.36,1), box-shadow .3s ease; }
+.grm-comparisons { transition: grid-template-rows .65s cubic-bezier(.22,1,.36,1), opacity .45s ease; }
+@media(prefers-reduced-motion:reduce) { .hero-map .grm-card, .grm-comparisons { transition: none; } }
+
+/* Shared metric typography across the rate and savings rows. */
+.hero-map .grm-card {
+  --grm-metric-label-size: .75rem;
+  --grm-metric-value-size: 1.125rem;
+}
+.hero-map .grm-card .grm-rate-row > span,
+.hero-map .grm-card .grm-save small {
+  font-size: var(--grm-metric-label-size);
+  font-weight: 500;
+  line-height: 1.4;
+}
+.hero-map .grm-card .grm-rate-row strong,
+.hero-map .grm-card .grm-amt {
+  font-size: var(--grm-metric-value-size);
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Matching unboxed financial rows. */
+.hero-map .grm-card .grm-save {
+  background: transparent;
+  border: 0;
+  border-top: 1px solid var(--grm-divider);
+  border-radius: 0;
+  margin-top: 12px;
+  padding: 12px 0 0;
+  align-items: center;
+}
+.hero-map .grm-card .grm-rate-row strong,
+.hero-map .grm-card .grm-amt { font-size: var(--grm-metric-value-size); font-weight: 600; }
+.hero-map .grm-card .grm-rate-row s { opacity: .4; }
+
+.grm-thumb-pin { display: block; width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 4px 4px #180b4540); }
+
+/* Consistent inset surfaces for both refinancing metrics. */
+.hero-map .grm-card {
+  --grm-metric-label-size: .8125rem;
+  --grm-metric-row-radius: 12px;
+}
+.hero-map .grm-card .grm-rate-row,
+.hero-map .grm-card .grm-save {
+  background: var(--grm-surface-muted);
+  border: 1px solid #ffffff20;
+  border-radius: var(--grm-metric-row-radius);
+  padding: 12px 14px;
+  margin-top: 12px;
+  min-height: 50px;
+}
+.hero-map .grm-card .grm-rate-row { margin-top: 16px; }
+.hero-map .grm-card .grm-rate-row s {
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.3;
+  opacity: .5;
+}
+
+/* One financial summary surface with an inset row divider. */
+.hero-map .grm-card .grm-metrics {
+  background: var(--grm-surface-muted);
+  border: 1px solid #ffffff20;
+  border-radius: var(--grm-metric-row-radius);
+  margin-top: 16px;
+  padding-inline: 14px;
+}
+.hero-map .grm-card .grm-metrics .grm-rate-row,
+.hero-map .grm-card .grm-metrics .grm-save {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  margin: 0;
+  padding: 12px 0;
+}
+.hero-map .grm-card .grm-metrics .grm-rate-row + .grm-save {
+  border-top: 1px solid var(--grm-divider);
+}

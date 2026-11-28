@@ -1,0 +1,2 @@
+Generated with the built-in imagegen tool.
+Prompt: Create a square transparent PNG sprite sheet with an evenly spaced 3×3 grid of photorealistic product cutouts: red Tesla, passenger airplane, latte cup; globe, pizza slice, headphones; model house, concert tickets, books. Center each object within its cell, use consistent studio lighting and padding, and omit text and grid lines.
