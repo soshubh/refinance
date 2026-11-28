@@ -705,3 +705,67 @@ dialog .actions { justify-content: flex-end; }
 @media(max-width:700px) {
   .site-footer > .wrap { padding-inline: 16px; }
 }
+
+/* Mobile map and card flow vertically instead of sharing an absolute canvas. */
+@media(max-width:700px) {
+  .hero-service-layout { row-gap: 16px; }
+  .hero-map {
+    aspect-ratio: auto;
+    height: auto;
+    margin-block: 0;
+  }
+  .hero-map .grm-stage {
+    position: relative;
+    height: clamp(140px, 43vw, 210px);
+  }
+  .hero-map .grm-plane { top: 0; left: 0; right: 0; }
+  .hero-map .grm-card {
+    position: relative;
+    bottom: auto;
+    width: calc(100% - 16px);
+    margin-top: 0;
+  }
+}
+
+/* Shared horizontal savings comparison. */
+.hero-map .grm-items { grid-template-columns: 1fr; }
+.hero-map .grm-item {
+  display: grid;
+  grid-template-columns: 104px minmax(0, 1fr);
+  column-gap: 20px;
+  align-items: center;
+  text-align: left;
+  padding: 0;
+}
+.hero-map .grm-comparison-photo {
+  grid-row: 1 / 3;
+  width: 104px;
+  height: 104px;
+  margin: 0;
+}
+.hero-map .grm-count { align-self: end; }
+.hero-map .grm-label { align-self: start; margin-top: 4px; }
+
+.hero-map .grm-enough { margin-bottom: 4px; }
+.hero-map .grm-item {
+  grid-template-columns: 112px minmax(0, 1fr);
+  column-gap: 12px;
+}
+.hero-map .grm-comparison-photo { width: 88px; height: 88px; justify-self: center; background-size: 300% 300%; }
+.hero-map .grm-count,
+.hero-map .grm-label { text-align: center; }
+.hero-map .grm-count { font-size: 1.5rem; line-height: 1.2; }
+.hero-map .grm-label { font-size: 1rem; line-height: 1.3; margin-top: 4px; }
+.hero-map .grm-progress { margin-top: 10px; }
+
+.hero-map .grm-count { display: none; }
+.hero-map .grm-comparison-photo { grid-row: 1; }
+.hero-map .grm-label {
+  grid-column: 2;
+  grid-row: 1;
+  align-self: center;
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.3;
+}

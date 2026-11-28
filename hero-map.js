@@ -203,7 +203,7 @@
     return '<span class="grm-comparison-photo" style="background-position:' + position[0] + '% ' + position[1] + '%" aria-hidden="true"></span>';
   }
   function fillCard(s) {
-    var comparisonItems = document.body.classList.contains("test-single-comparison") ? s.items.slice(0, 1) : s.items;
+    var comparisonItems = s.items.slice(0, 1);
     var items = comparisonItems.map(function (it) {
       var n = Math.max(1, Math.floor(s.saved / it.unit));
       return '<div class="grm-item">' + comparisonIcon(it.icon) + '<div class="grm-count" data-n="' + n + '">' + (n === 1 ? "×1" : "×0") + "</div>" +
