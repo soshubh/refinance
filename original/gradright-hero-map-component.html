@@ -1,0 +1,341 @@
+<!-- ===================== GradRight hero map — drop-in component =====================
+  1. Paste the <style> block into your CSS (or keep it inline).
+  2. Put <div class="grm" id="grHeroMap"></div> where the current right-side animation is.
+  3. Paste the <script> block before </body>. Edit STORIES to change people / items.
+==================================================================================== -->
+<style>
+.grm{
+  /* ---- tweak these ---- */
+  --tilt: 20deg;                 /* how far north tips away from you */
+  --grm-perspective: 650px;      /* lower = stronger 3D depth */
+  --grm-primary: #5b3df5;        /* brand colour */
+  --grm-primary-2: #8b6cff;
+  --grm-accent: #ffb547;         /* coins / highlight */
+  --grm-ink: #14112b;
+  --grm-muted: #6b6785;
+  --grm-dot: 91,61,245;          /* map dot colour as r,g,b */
+  /* --------------------- */
+  position: relative; width: 100%; max-width: 620px; aspect-ratio: 1 / .95;
+  font-family: inherit; color: var(--grm-ink); user-select: none;
+}
+.grm *{box-sizing:border-box}
+.grm-stage{position:absolute; inset:0; perspective:var(--grm-perspective); perspective-origin:50% 0%}
+.grm-plane{
+  position:absolute; left:-6%; right:-6%; top:6%; aspect-ratio:180/69;
+  transform-style:preserve-3d; transform-origin:50% 100%;
+  transform: rotateX(var(--tilt));
+}
+.grm-floor{position:absolute; inset:-6% -4%; border-radius:50%;
+  background: radial-gradient(closest-side, rgba(var(--grm-dot),.10), transparent 70%)}
+.grm-dots{position:absolute; inset:0; width:100%; height:100%;
+  -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,.35), #000 45%);
+          mask-image: linear-gradient(to bottom, rgba(0,0,0,.35), #000 45%)}
+.grm-arcs{position:absolute; inset:0; width:100%; height:100%; overflow:visible}
+.grm-arc{fill:none; stroke:var(--grm-primary); stroke-width:2.2; stroke-linecap:round; vector-effect:non-scaling-stroke}
+.grm-arc.faint{stroke-opacity:.18; stroke-dasharray:3 5 !important; stroke-dashoffset:0 !important}
+.grm-comet{fill:var(--grm-accent); filter: drop-shadow(0 0 4px var(--grm-accent))}
+.grm-pins{position:absolute; inset:0; transform-style:preserve-3d}
+
+/* pins sit on the map but stand upright toward you */
+.grm-pin{position:absolute; width:0; height:0; transform-style:preserve-3d}
+.grm-ripple,.grm-shadow,.grm-spot{position:absolute; border-radius:50%; transform:translate(-50%,-50%)}
+.grm-ripple{width:70px; height:70px; border:2px solid var(--grm-primary); opacity:0}
+.grm-shadow{width:22px; height:22px; background:rgba(20,17,43,.25); filter:blur(2px); opacity:0}
+.grm-spot{width:9px; height:9px; background:var(--grm-primary); box-shadow:0 0 0 4px rgba(var(--grm-dot),.18)}
+.grm-stand{position:absolute; left:-19px; bottom:0; width:38px; height:52px;
+  transform-origin:50% 100%; transform: rotateX(calc(-1 * var(--tilt)))}
+.grm-drop{position:absolute; inset:0}
+.grm-drop svg{position:absolute; inset:0; width:100%; height:100%; filter: drop-shadow(0 6px 8px rgba(20,17,43,.25))}
+.grm-head{position:absolute; left:5px; top:5px; width:28px; height:28px; border-radius:50%; overflow:hidden;
+  display:grid; place-items:center; font-size:11px; font-weight:700; color:#fff}
+.grm-home{position:absolute; width:0; height:0; transform-style:preserve-3d}
+.grm-home-dot{position:absolute; width:10px; height:10px; border-radius:50%; transform:translate(-50%,-50%);
+  background:var(--grm-accent); box-shadow:0 0 0 0 rgba(255,181,71,.6); animation:grmPulse 2.2s infinite}
+.grm-home-label{position:absolute; left:-30px; bottom:8px; width:60px; text-align:center; font-size:10px; font-weight:700;
+  letter-spacing:.08em; color:var(--grm-muted); transform-origin:50% 100%; transform:rotateX(calc(-1 * var(--tilt)))}
+@keyframes grmPulse{70%{box-shadow:0 0 0 12px rgba(255,181,71,0)}100%{box-shadow:0 0 0 0 rgba(255,181,71,0)}}
+
+.grm-connector{position:absolute; inset:0; width:100%; height:100%; pointer-events:none; overflow:visible}
+.grm-connector path{fill:none; stroke:var(--grm-primary); stroke-width:1.5; stroke-dasharray:4 4; opacity:.55}
+
+/* card */
+.grm-card{position:absolute; bottom:2%; left:50%; width:min(70%, 360px);
+  background:#fff; border-radius:20px; padding:16px 16px 14px;
+  box-shadow: 0 24px 60px -18px rgba(20,17,43,.35), 0 2px 6px rgba(20,17,43,.06);
+  border:1px solid rgba(20,17,43,.06); opacity:0; transform:translate(-50%, 24px) scale(.96)}
+.grm-top{display:flex; gap:12px; align-items:center}
+.grm-avatar{width:52px; height:52px; border-radius:14px; flex:none; overflow:hidden; display:grid; place-items:center;
+  color:#fff; font-weight:800; font-size:18px}
+.grm-avatar img,.grm-head img{width:100%; height:100%; object-fit:cover}
+.grm-name{font-weight:800; font-size:16px; line-height:1.2}
+.grm-uni{font-size:12.5px; color:var(--grm-muted); margin-top:2px}
+.grm-route{font-size:11px; color:var(--grm-primary); font-weight:700; margin-top:3px; letter-spacing:.02em}
+.grm-rates{margin-left:auto; text-align:right; font-size:11px; color:var(--grm-muted); white-space:nowrap}
+.grm-rates s{opacity:.7}
+.grm-rates b{display:block; font-size:15px; color:#12a150}
+.grm-save{margin-top:12px; padding:10px 12px; border-radius:14px;
+  background:linear-gradient(135deg, rgba(var(--grm-dot),.08), rgba(255,181,71,.12));
+  display:flex; align-items:baseline; justify-content:space-between; gap:8px}
+.grm-save small{font-size:11.5px; color:var(--grm-muted); font-weight:600}
+.grm-amt{font-size:26px; font-weight:900; letter-spacing:-.02em; color:var(--grm-primary); font-variant-numeric:tabular-nums}
+.grm-enough{font-size:11px; font-weight:700; color:var(--grm-muted); text-transform:uppercase; letter-spacing:.08em; margin:12px 2px 8px}
+.grm-items{display:grid; grid-template-columns:repeat(3,1fr); gap:8px}
+.grm-item{border-radius:14px; background:#f7f6fc; padding:10px 6px 9px; text-align:center; opacity:0; transform:scale(.6)}
+.grm-emoji{font-size:28px; line-height:1; display:inline-block}
+.grm-count{font-weight:900; font-size:15px; margin-top:6px; font-variant-numeric:tabular-nums}
+.grm-label{font-size:10.5px; color:var(--grm-muted); line-height:1.25; margin-top:2px}
+.grm-or{font-size:9px; font-weight:800; color:var(--grm-primary); letter-spacing:.1em}
+.grm-progress{height:3px; border-radius:3px; background:#eeecf6; margin-top:12px; overflow:hidden}
+.grm-progress i{display:block; height:100%; width:0; background:linear-gradient(90deg,var(--grm-primary),var(--grm-primary-2))}
+.grm-coin{position:absolute; width:14px; height:14px; margin:-7px 0 0 -7px; border-radius:50%; pointer-events:none; z-index:5;
+  background: radial-gradient(circle at 35% 30%, #fff3c4, var(--grm-accent) 55%, #d98a00);
+  box-shadow:0 0 0 1.5px #e09a12 inset, 0 2px 4px rgba(0,0,0,.2)}
+@media (max-width:520px){ .grm-card{width:88%} .grm-amt{font-size:22px} }
+</style>
+
+<div class="grm" id="grHeroMap" aria-label="Map of GradRight students who refinanced their education loans"></div>
+
+<script>
+(function () {
+  /* ---------- edit stories here ---------- */
+  var ORIGIN = { label: "INDIA", lat: 28.61, lon: 77.21 };
+  var STORIES = [
+    { name: "Shubh", uni: "Harvard University", degree: "BSc", city: "Boston", lat: 42.37, lon: -71.12,
+      photo: "", colors: ["#5b3df5", "#b06cff"], saved: 50000,
+      oldRate: "11.5%", newRate: "9.1%",            // sample — replace with real figures
+      items: [ { e: "🚗", label: "new Tesla", unit: 42000 },
+               { e: "✈️", label: "flights home", unit: 1200 },
+               { e: "☕", label: "lattes", unit: 5 } ] },
+    { name: "Ananya", uni: "University of Toronto", degree: "MSc", city: "Toronto", lat: 43.66, lon: -79.40,
+      photo: "", colors: ["#ff7a59", "#ffb547"], saved: 15000,
+      oldRate: "12.0%", newRate: "9.8%",
+      items: [ { e: "🌍", label: "world trip with family", unit: 12000 },
+               { e: "🍕", label: "pizza nights", unit: 20 },
+               { e: "🎧", label: "premium headphones", unit: 300 } ] },
+    { name: "Arjun", uni: "University of London", degree: "MSc", city: "London", lat: 51.52, lon: -0.13,
+      photo: "", colors: ["#12a150", "#5bd6a0"], saved: 30000,
+      oldRate: "11.8%", newRate: "9.4%",
+      items: [ { e: "🏡", label: "head start on a home deposit", unit: 30000 },
+               { e: "🎟️", label: "concert tickets", unit: 150 },
+               { e: "📚", label: "books", unit: 20 } ] }
+  ];
+  var CURRENCY = "USD";
+  /* --------------------------------------- */
+
+  var MAP = {"cols": 180, "rows": 69, "step": 2, "latTop": 80, "b64": "AAAAAAIe8P///wAA8AAAAAA8AAAAAAAAAAAwAjw////4AAIAAAAAAHAAAAAAAAAAAKgvwAf//wAAAAADAAP/wAHIAAAAAADoj38AP/+gAAAAAEAH///MAAAAgBgAAfw3/gD/+gAAAAAEHe///+/9gBAP/6/nbcrwD/+AAAH/Ah7H////////4H//////g8H/gAAAf/6//f////////Mf/////9H4D4AeAA+ev///////////AP/////4A0B4AAAD5/////////////Af3////gHgA4AAAD5///////////LwAHgH///gHkAAAACG4/////////+AIAABAC///4D+AAAAGAx/////////4A4AAAABf///n/gAAAOCB/////////4A4AAAAAf///3/wAAAbH//////////9AgAAAAAP/////wAAAD///////////9AAAAAAAB////8YAAAB///////////8AAAAAAAD////8EAAAB///vv//////5AAAAAAAD////2AAAAB/f5fP//////wAAAAAAAD////gAAAAfxnwPP//////jAAAAAAAD///+AAAAAPCb3/n/////+AAAAAAAAD///8AAAAAfAJf/H////+ECAAAAAAAB///8AAAAAGDRf/n/////mMAAAAAAAA///8AAAAAH+Ai///////E8AAAAAAAAf//wAAAAAP/AA///////BgAAAAAAAAP//gAAAAAf/73///////gAAAAAAAAAD/AQAAAAAf//9/f/////gAAAAAAAAAF+AQAAAAB///+/n/////AAAAAAAAAAC+AAAAAAB///+fwH///+AAAAAAAAAAAeAwAAAAD////f/D///8gAAAAAAAAAAeGEAAAAD////v+B/j/AAAAAAAAAAAAPMAwAAAD////n+AfB+gAAAAAAAAAAAD8AAAAAD////34AeBfAgAAAAAAAAAAAPAAAAAH////3gAcAfAgAAAAAAAAAAADAAAAAD////6AAcAfggAAAAAAAAAAABBwAAAD////8wAMATAIAAAAAAAAAAAAr/AAAB/////gAIASAAAAAAAAAAAAAAH/gAAA/////gACAAAIAAAAAAAAAAAAH/8AAAYH///AAAAsGAAAAAAAAAAAAAH/+AAAAB//+AAAAUOAAAAAAAAAAAAAP/+AAAAB//8AAAAc+gAAAAAAAAAAAAP//gAAAD//4AAAAMeBgAAAAAAAAAAAP//8AAAB//wAAAAGdCuAAAAAAAAAAAf///AAAA//wAAAACAAHgAAAAAAAAAAP///gAAA//wAAAAB4AHwgAAAAAAAAAH///AAAA//wAAAAACIDQIAAAAAAAAAH//+AAAAf/wAAAAAAAAAAAAAAAAAAAD//+AAAA//wgAAAAABxAAAAAAAAAAAD//8AAAA//wgAAAAAHxgBAAAAAAAAAA//8AAAA//jgAAAAAf/gAAAAAAAAAAAf/8AAAA//DgAAAAAf/gAAAAAAAAAAAf/8AAAAf/DAAAAAD//4CAAAAAAAAAAf/wAAAAf/DAAAAAH//4AAAAAAAAAAAf/AAAAAf+DAAAAAH//8AAAAAAAAAAAf/AAAAAP8AAAAAAH//+AAAAAAAAAAA/+AAAAAP8AAAAAAH//+AAAAAAAAAAA/8AAAAAH4AAAAAAD//+AAAAAAAAAAA/8AAAAAHwAAAAAADwf8AAAAAAAAAAA/gAAAAAAAAAAAAACAP4AAAAAAAAAAB/wAAAAAAAAAAAAAAAD4AEAAAAAAAAB+AAAAAAAAAAAAAAAAAAAGAAAAAAAAB6AAAAAAAAAAAAAAAAAwAMAAAAAAAAA8AAAAAAAAAAAAAAAAAQAYAAAAAAAAB4AAAAAAAAAAAAAAAAAAAwAAAAAAAAB4AAAAAAAAAAAAAAAAAAAAAAAAAAAADwAAAAAAAAAACAAAAAAAAAAAAAAAAABgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="};
+  var root = document.getElementById("grHeroMap");
+  if (!root) return;
+  var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var S = reduce ? 0.01 : 1; // speed factor
+  var fmt = new Intl.NumberFormat("en-US", { style: "currency", currency: CURRENCY, maximumFractionDigits: 0 });
+  var num = new Intl.NumberFormat("en-US");
+  var VBW = 1000, VBH = 1000 * MAP.rows / MAP.cols;
+
+  root.innerHTML =
+    '<div class="grm-stage"><div class="grm-plane">' +
+      '<div class="grm-floor"></div><canvas class="grm-dots"></canvas>' +
+      '<svg class="grm-arcs" viewBox="0 0 ' + VBW + ' ' + VBH + '" preserveAspectRatio="none"></svg>' +
+      '<div class="grm-pins"></div>' +
+    '</div></div>' +
+    '<svg class="grm-connector"><path/></svg>' +
+    '<div class="grm-card" aria-live="polite"></div>';
+
+  var plane = root.querySelector(".grm-plane"), canvas = root.querySelector(".grm-dots"),
+      arcs = root.querySelector(".grm-arcs"), pins = root.querySelector(".grm-pins"),
+      card = root.querySelector(".grm-card"), conn = root.querySelector(".grm-connector path");
+
+  // ---- map dots ----
+  var bits = (function () {
+    var bin = atob(MAP.b64), out = new Uint8Array(MAP.cols * MAP.rows);
+    for (var i = 0; i < out.length; i++) out[i] = (bin.charCodeAt(i >> 3) >> (7 - (i & 7))) & 1;
+    return out;
+  })();
+  var dotRGB = getComputedStyle(root).getPropertyValue("--grm-dot").trim() || "91,61,245";
+  function drawMap() {
+    var w = plane.offsetWidth, h = plane.offsetHeight, dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = w * dpr; canvas.height = h * dpr;
+    var ctx = canvas.getContext("2d"); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, w, h);
+    var cw = w / MAP.cols, ch = h / MAP.rows, r = Math.min(cw, ch) * 0.34;
+    for (var y = 0; y < MAP.rows; y++) for (var x = 0; x < MAP.cols; x++) {
+      if (!bits[y * MAP.cols + x]) continue;
+      ctx.fillStyle = "rgba(" + dotRGB + "," + (0.30 + 0.25 * (y / MAP.rows)) + ")";
+      ctx.beginPath(); ctx.arc((x + .5) * cw, (y + .5) * ch, r, 0, 6.2832); ctx.fill();
+    }
+  }
+  if (window.ResizeObserver) new ResizeObserver(drawMap).observe(plane); else drawMap();
+
+  function pos(lat, lon) {
+    return { x: (lon + 180) / 360, y: (MAP.latTop - lat) / (MAP.rows * MAP.step) };
+  }
+  function place(el, p) { el.style.left = (p.x * 100) + "%"; el.style.top = (p.y * 100) + "%"; }
+  function el(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
+  function wait(ms) { return new Promise(function (r) { setTimeout(r, ms * S); }); }
+  function anim(node, kf, o) { o.duration = (o.duration || 400) * S; o.fill = o.fill || "forwards"; return node.animate(kf, o).finished; }
+  function avatarHTML(s) {
+    return s.photo ? '<img src="' + s.photo + '" alt="">' : s.name.charAt(0);
+  }
+  function grad(s) { return "linear-gradient(135deg," + s.colors[0] + "," + s.colors[1] + ")"; }
+
+  // home marker
+  var home = el("div", "grm-home", '<div class="grm-home-dot"></div><div class="grm-home-label">' + ORIGIN.label + "</div>");
+  place(home, pos(ORIGIN.lat, ORIGIN.lon)); pins.appendChild(home);
+
+  // ---- pieces ----
+  function arcPath(a, b) {
+    var x0 = a.x * VBW, y0 = a.y * VBH, x1 = b.x * VBW, y1 = b.y * VBH;
+    var d = Math.hypot(x1 - x0, y1 - y0), cx = (x0 + x1) / 2, cy = Math.min(y0, y1) - d * 0.28;
+    return "M" + x0 + "," + y0 + " Q" + cx + "," + cy + " " + x1 + "," + y1;
+  }
+  async function flyArc(s) {
+    var NS = "http://www.w3.org/2000/svg";
+    var p = document.createElementNS(NS, "path"); p.setAttribute("class", "grm-arc");
+    p.setAttribute("d", arcPath(pos(ORIGIN.lat, ORIGIN.lon), pos(s.lat, s.lon)));
+    arcs.appendChild(p);
+    var L = p.getTotalLength(); p.style.strokeDasharray = L; p.style.strokeDashoffset = L;
+    var comet = document.createElementNS(NS, "circle"); comet.setAttribute("r", 5); comet.setAttribute("class", "grm-comet");
+    arcs.appendChild(comet);
+    var dur = 1100 * S, t0 = performance.now();
+    await new Promise(function (done) {
+      (function step(t) {
+        var k = Math.min(1, (t - t0) / dur), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+        p.style.strokeDashoffset = L * (1 - e);
+        var pt = p.getPointAtLength(L * e); comet.setAttribute("cx", pt.x); comet.setAttribute("cy", pt.y);
+        k < 1 ? requestAnimationFrame(step) : done();
+      })(t0);
+    });
+    comet.remove();
+    return p;
+  }
+  var pinEls = {};
+  async function dropPin(s) {
+    if (pinEls[s.city]) pinEls[s.city].remove();
+    var pin = el("div", "grm-pin",
+      '<div class="grm-ripple"></div><div class="grm-shadow"></div>' +
+      '<div class="grm-stand"><div class="grm-drop">' +
+        '<svg viewBox="0 0 38 52"><path d="M19 51C19 51 3 31 3 19a16 16 0 0 1 32 0c0 12-16 32-16 32z" fill="#fff" stroke="' + s.colors[0] + '" stroke-width="2.5"/></svg>' +
+        '<div class="grm-head" style="background:' + grad(s) + '">' + avatarHTML(s) + "</div>" +
+      "</div></div>");
+    place(pin, pos(s.lat, s.lon)); pins.appendChild(pin); pinEls[s.city] = pin;
+    var drop = pin.querySelector(".grm-drop"), sh = pin.querySelector(".grm-shadow"), rip = pin.querySelector(".grm-ripple");
+    anim(sh, [{ opacity: 0, transform: "translate(-50%,-50%) scale(.2)" }, { opacity: 1, transform: "translate(-50%,-50%) scale(1)" }], { duration: 650, easing: "ease-in" });
+    await anim(drop, [
+      { transform: "translateY(-160px)", opacity: 0 },
+      { transform: "translateY(0)", opacity: 1, offset: .6, easing: "ease-out" },
+      { transform: "translateY(-14px) scaleY(1.04)", offset: .78, easing: "ease-in" },
+      { transform: "translateY(0) scaleY(.92) scaleX(1.06)", offset: .9 },
+      { transform: "translateY(0)" }
+    ], { duration: 800, easing: "cubic-bezier(.5,0,.75,0)" });
+    anim(rip, [{ opacity: .9, transform: "translate(-50%,-50%) scale(.1)" }, { opacity: 0, transform: "translate(-50%,-50%) scale(1.4)" }], { duration: 900, easing: "ease-out" });
+    return pin;
+  }
+  async function settlePin(pin) {
+    var stand = pin.querySelector(".grm-stand");
+    await anim(stand, [{ opacity: 1, transform: getComputedStyle(stand).transform }, { opacity: 0, transform: getComputedStyle(stand).transform + " scale(.3)" }], { duration: 350, easing: "ease-in" });
+    pin.innerHTML = '<div class="grm-spot"></div>';
+    anim(pin.firstChild, [{ transform: "translate(-50%,-50%) scale(0)" }, { transform: "translate(-50%,-50%) scale(1)" }], { duration: 300, easing: "cubic-bezier(.3,1.6,.5,1)" });
+  }
+
+  // connector line from pin head to card
+  var tracking = null;
+  function track() {
+    if (!tracking) { conn.setAttribute("d", ""); return; }
+    var R = root.getBoundingClientRect(), h = tracking.querySelector(".grm-head");
+    if (h) {
+      var a = h.getBoundingClientRect(), c = card.getBoundingClientRect();
+      var x0 = a.left + a.width / 2 - R.left, y0 = a.bottom + 12 - R.top;
+      var x1 = Math.max(c.left + 30, Math.min(c.right - 30, x0)) - R.left, y1 = c.top - R.top;
+      conn.setAttribute("d", "M" + x0 + "," + y0 + " C" + x0 + "," + (y0 + y1) / 2 + " " + x1 + "," + (y0 + y1) / 2 + " " + x1 + "," + y1);
+    }
+    requestAnimationFrame(track);
+  }
+
+  function countUp(node, to, ms, format) {
+    var t0 = performance.now(), d = ms * S;
+    return new Promise(function (done) {
+      (function step(t) {
+        var k = Math.min(1, (t - t0) / d), e = 1 - Math.pow(1 - k, 3);
+        node.textContent = format(Math.round(to * e));
+        k < 1 ? requestAnimationFrame(step) : done();
+      })(t0);
+    });
+  }
+  function coinBurst(from, to, n) {
+    if (reduce) return;
+    var R = root.getBoundingClientRect(), a = from.getBoundingClientRect(), b = to.getBoundingClientRect();
+    var x0 = a.left + a.width * .5 - R.left, y0 = a.top + a.height * .5 - R.top;
+    var x1 = b.left + b.width / 2 - R.left, y1 = b.top + 18 - R.top;
+    for (var i = 0; i < n; i++) (function (i) {
+      var c = el("div", "grm-coin"); root.appendChild(c);
+      var jx = (Math.random() - .5) * 40, lift = 40 + Math.random() * 30;
+      c.animate([
+        { transform: "translate(" + x0 + "px," + y0 + "px) scale(.6)", opacity: 0 },
+        { transform: "translate(" + ((x0 + x1) / 2 + jx) + "px," + (Math.min(y0, y1) - lift) + "px) scale(1) rotateY(180deg)", opacity: 1, offset: .45 },
+        { transform: "translate(" + x1 + "px," + y1 + "px) scale(.4) rotateY(360deg)", opacity: 0 }
+      ], { duration: 650, delay: i * 70, easing: "cubic-bezier(.4,0,.6,1)", fill: "both" }).finished.then(function () { c.remove(); });
+    })(i);
+  }
+
+  function fillCard(s) {
+    var items = s.items.map(function (it, i) {
+      var n = Math.max(1, Math.floor(s.saved / it.unit));
+      return '<div class="grm-item">' + (i ? '<div class="grm-or">OR</div>' : '<div class="grm-or">&nbsp;</div>') +
+        '<span class="grm-emoji">' + it.e + '</span><div class="grm-count" data-n="' + n + '">' + (n === 1 ? "1" : "0") + "</div>" +
+        '<div class="grm-label">' + it.label + "</div></div>";
+    }).join("");
+    card.innerHTML =
+      '<div class="grm-top"><div class="grm-avatar" style="background:' + grad(s) + '">' + avatarHTML(s) + "</div>" +
+        '<div><div class="grm-name">' + s.name + '</div><div class="grm-uni">' + s.uni + " · " + s.degree + "</div>" +
+        '<div class="grm-route">' + ORIGIN.label.charAt(0) + ORIGIN.label.slice(1).toLowerCase() + " → " + s.city + "</div></div>" +
+        (s.oldRate ? '<div class="grm-rates">Rate <s>' + s.oldRate + "</s><b>" + s.newRate + "</b></div>" : "") +
+      "</div>" +
+      '<div class="grm-save"><small>Saved by refinancing</small><span class="grm-amt">' + fmt.format(0) + "</span></div>" +
+      '<div class="grm-enough">That\'s enough for…</div><div class="grm-items">' + items + "</div>" +
+      '<div class="grm-progress"><i></i></div>';
+  }
+
+  async function story(s, total) {
+    var arc = await flyArc(s);
+    var pin = await dropPin(s);
+    // card follows the pin horizontally, clamped
+    var px = pos(s.lat, s.lon).x * 100;
+    card.style.left = Math.max(36, Math.min(64, px)) + "%";
+    fillCard(s);
+    tracking = pin; requestAnimationFrame(track);
+    var bar = card.querySelector(".grm-progress i");
+    anim(bar, [{ width: "0%" }, { width: "100%" }], { duration: total, easing: "linear" });
+    await anim(card, [{ opacity: 0, transform: "translate(-50%,24px) scale(.96)" }, { opacity: 1, transform: "translate(-50%,0) scale(1)" }], { duration: 450, easing: "cubic-bezier(.2,.9,.3,1.2)" });
+    var amt = card.querySelector(".grm-amt");
+    await countUp(amt, s.saved, 1100, function (v) { return fmt.format(v); });
+    anim(amt, [{ transform: "scale(1)" }, { transform: "scale(1.12)" }, { transform: "scale(1)" }], { duration: 350 });
+    var items = card.querySelectorAll(".grm-item");
+    for (var i = 0; i < items.length; i++) {
+      coinBurst(amt, items[i], 5);
+      await wait(420);
+      var it = items[i], cnt = it.querySelector(".grm-count"), n = +cnt.dataset.n;
+      anim(it, [{ opacity: 0, transform: "scale(.6)" }, { opacity: 1, transform: "scale(1.08)", offset: .7 }, { opacity: 1, transform: "scale(1)" }], { duration: 420, easing: "ease-out" });
+      anim(it.querySelector(".grm-emoji"), [{ transform: "rotate(0) translateY(0)" }, { transform: "rotate(-14deg) translateY(-6px)" }, { transform: "rotate(10deg)" }, { transform: "rotate(0)" }], { duration: 600, delay: 200 });
+      if (n > 1) countUp(cnt, n, 700, function (v) { return "×" + num.format(v); }); else cnt.textContent = "×1";
+      await wait(380);
+    }
+    await wait(2600);
+    tracking = null;
+    await anim(card, [{ opacity: 1, transform: "translate(-50%,0) scale(1)" }, { opacity: 0, transform: "translate(-50%,16px) scale(.97)" }], { duration: 350, easing: "ease-in" });
+    arc.classList.add("faint");
+    settlePin(pin);
+    await wait(250);
+  }
+
+  async function loop() {
+    var i = 0;
+    while (true) {
+      if (document.hidden) await new Promise(function (r) { document.addEventListener("visibilitychange", r, { once: true }); });
+      // remove the old arc for this city before replaying it
+      await story(STORIES[i], 9000);
+      i = (i + 1) % STORIES.length;
+      if (i === 0) arcs.querySelectorAll(".grm-arc").forEach(function (a) { a.remove(); });
+    }
+  }
+  loop();
+})();
+</script>
+<!-- =================================== end component =================================== -->

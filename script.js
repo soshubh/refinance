@@ -13,6 +13,12 @@ function updateCalculator(){
  document.querySelector('#current-emi').value=money(oldEMI);const displayFX=+fx.value;document.querySelector('#total-saving').textContent=displayCurrency===loanCurrency?money(saving):displayFX>0&&fx.validity.valid?money(loanCurrency==='USD'?saving*displayFX:saving/displayFX,displayCurrency):'Enter exchange rate';document.querySelector('#new-summary').textContent='New tenure: '+years.value+' yrs · Rate: '+Number(newRate.value).toFixed(2)+'%';
  const values={'old-emi':oldEMI,'next-emi':nextEMI*exchange,'old-interest':oldTotal-p,'next-interest':nextTotal-p,'old-total':oldTotal,'next-total':nextTotal,'emi-change':nextEMI*exchange-oldEMI};const resultConversion=displayCurrency===loanCurrency?1:loanCurrency==='USD'?+fx.value:1/(+fx.value);Object.entries(values).forEach(([id,value])=>document.getElementById(id).textContent=money(value*resultConversion,displayCurrency));
  const monthlyChange = (oldEMI - nextEMI * exchange) * resultConversion;
+ const emiChange = document.querySelector('#emi-change');
+ const emiLabel = document.querySelector('#emi-change-label');
+ const emiSavings = monthlyChange >= 0;
+ emiChange.textContent = money(Math.abs(monthlyChange), displayCurrency);
+ emiChange.classList.toggle('is-saving', emiSavings);
+ emiLabel.textContent = emiSavings ? 'Monthly EMI savings' : 'Monthly EMI increase';
  const termChange = n - nextN;
  const interestBefore = oldTotal - p;
  const interestChange = interestBefore > 0 ? (interestBefore - (nextTotal - p)) / interestBefore * 100 : null;
@@ -35,7 +41,7 @@ document.querySelectorAll('.student-review').forEach(card=>{
  if(quote)quote.classList.add('testimonial-quote');
  if(name){
   const meta=document.createElement('span');meta.className='testimonial-profile';
-  const role=document.createElement('span');role.className='testimonial-role';role.textContent='Google review';
+  const role=document.createElement('span');role.className='testimonial-role';role.textContent='Borrower story';
   name.before(meta);meta.append(name,role);
  }
 });
@@ -80,14 +86,6 @@ document.querySelectorAll('.paired-carousel').forEach(carousel => {
  };
  track.addEventListener('pointerdown', () => cancelAnimationFrame(animation));
  track.addEventListener('wheel', () => cancelAnimationFrame(animation), { passive: true });
- if (carousel.classList.contains('testimonials-carousel')) {
-  slides.forEach(slide => {
-   const button = document.createElement('button'); button.type = 'button'; button.className = 'review-next';
-   button.textContent = '↗'; button.setAttribute('aria-label', 'Show next review');
-   button.addEventListener('click', () => move(1)); slide.querySelector('.person').append(button);
-  });
- }
-
  previous.addEventListener('click', () => move(-1)); next.addEventListener('click', () => move(1));
  const update = () => {
   const max = track.scrollWidth - track.clientWidth;
@@ -160,7 +158,7 @@ if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches&&'Intersection
 
 // A native scroll surface with seamless repetition, hover pause, and pointer dragging.
 const insightRoot = document.querySelector('.hero-insights');
-if (insightRoot) {
+if (insightRoot && !insightRoot.hidden) {
  const track = insightRoot.querySelector('.insight-stage');
  const originals = [...track.children];
  const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
