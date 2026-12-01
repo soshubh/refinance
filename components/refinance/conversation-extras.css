@@ -1,0 +1,453 @@
+.extra-card > h2 {
+  margin-bottom: var(--space-1);
+}
+.conversation-card .extra-action {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  background: var(--soft);
+  color: var(--brand-dark);
+  padding: var(--space-1) var(--space-2);
+  font: inherit;
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+.conversation-card .extra-action:hover:not(:disabled) {
+  border-color: var(--brand);
+}
+.conversation-card .extra-action:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.extra-text-action {
+  border: 0;
+  background: transparent;
+  color: var(--brand);
+  padding: var(--space-1) 0;
+  font: inherit;
+  font-size: 0.75rem;
+}
+.extra-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+.extra-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin-top: var(--space-2);
+}
+.extra-choices button {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  padding: 9px 14px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.75rem;
+}
+.extra-choices button[aria-pressed="true"] {
+  border-color: var(--brand);
+  background: var(--soft);
+  color: var(--brand-dark);
+}
+.extra-card .extra-feedback {
+  color: var(--brand-dark);
+  font-size: 0.75rem;
+  margin-top: var(--space-2);
+}
+.extra-input-label {
+  display: block;
+  margin-block: var(--space-2) var(--space-1);
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+.extra-unit-input {
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  background: var(--surface);
+}
+.extra-unit-input:focus-within {
+  border-color: var(--brand);
+}
+.extra-unit-input input {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.extra-unit-input span {
+  padding-right: var(--space-2);
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+.extra-document-label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: 0.75rem;
+  margin-block: var(--space-2);
+  padding: var(--space-2);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+}
+.extra-review-fields input {
+  min-width: 0;
+  font-size: 0.75rem;
+  max-width: 180px;
+}
+.extra-review-fields > div {
+  align-items: center;
+}
+.extra-comparison-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-1);
+  margin-top: var(--space-2);
+}
+.extra-comparison-options > button {
+  min-width: 0;
+  text-align: left;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--ink);
+  padding: var(--space-2);
+  font: inherit;
+}
+.extra-comparison-options > button[aria-pressed="true"] {
+  border-color: var(--brand);
+  background: var(--bg);
+}
+.extra-comparison-options > button > span:first-child {
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+.extra-comparison-options > button > strong {
+  display: block;
+  font-size: 1.5rem;
+  font-weight: 500;
+  margin-top: var(--space-1);
+}
+.extra-comparison-options small {
+  font-size: 0.625rem;
+  font-weight: 400;
+}
+.extra-card .extra-comparison-options p {
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+.extra-card .extra-comparison-options dl {
+  font-size: 0.6875rem;
+}
+.extra-option-action {
+  font-size: 0.6875rem;
+  color: var(--brand);
+}
+.extra-lender-heading {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin-top: var(--space-2);
+  font-size: 0.6875rem;
+  color: var(--muted);
+}
+.extra-lender-terms {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-2);
+  margin-block: var(--space-3);
+}
+.extra-lender-terms span {
+  display: block;
+  font-size: 0.6875rem;
+  color: var(--muted);
+}
+.extra-lender-terms strong {
+  font-size: 0.875rem;
+  font-weight: 400;
+}
+.extra-card .extra-body-copy {
+  font-size: 0.8125rem;
+  margin-bottom: var(--space-1);
+}
+.extra-card .extra-list {
+  list-style: disc;
+  padding-left: var(--space-2);
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+.extra-next-step {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+.extra-step-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 36px;
+  height: 36px;
+  background: var(--soft);
+  color: var(--brand);
+  border-radius: var(--radius-sm);
+}
+.extra-next-step h3,
+.extra-state-preview h3 {
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+.extra-card .extra-next-step p,
+.extra-card .extra-state-preview p {
+  font-size: 0.75rem;
+  color: var(--muted);
+  margin-top: 4px;
+}
+.extra-status-list {
+  list-style: none;
+  padding: 0;
+  margin-block: var(--space-3);
+}
+.extra-status-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding-bottom: var(--space-2);
+}
+.extra-status-list li > span {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  color: var(--muted);
+}
+.extra-status-list li > span svg {
+  width: 16px;
+  height: 16px;
+}
+.extra-status-list li > span i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.extra-status-list li.current > span,
+.extra-status-list li.complete > span {
+  background: var(--soft);
+  border-color: var(--brand);
+  color: var(--brand);
+}
+.extra-status-list strong {
+  font-weight: 400;
+  font-size: 0.8125rem;
+}
+.extra-card .extra-status-list p {
+  font-size: 0.6875rem;
+  color: var(--muted);
+}
+.extra-preview-selector {
+  display: grid;
+  gap: var(--space-1);
+  font-size: 0.6875rem;
+  color: var(--muted);
+  margin-top: var(--space-3);
+}
+.extra-preview-selector select {
+  width: 100%;
+  min-height: 42px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: var(--space-1);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+}
+.extra-consent {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin-top: var(--space-2);
+  font-size: 0.75rem;
+}
+.extra-consent input {
+  width: 16px;
+  min-height: 16px;
+  accent-color: var(--brand);
+}
+.extra-state-preview {
+  margin-top: var(--space-2);
+  border: 1px solid var(--line);
+  padding: var(--space-2);
+  border-radius: var(--radius-sm);
+}
+.extra-progress-label {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-1);
+  font-size: 0.6875rem;
+}
+.extra-state-preview progress {
+  width: 100%;
+  height: 6px;
+  accent-color: var(--brand);
+}
+@media (max-width: 480px) {
+  .extra-comparison-options {
+    grid-template-columns: 1fr;
+  }
+}
+.advisor-card-list {
+  display: grid;
+  gap: var(--space-2);
+}
+.advisor-person-card {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: var(--space-2);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+}
+.advisor-person-header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.advisor-avatar {
+  display: grid;
+  place-items: center;
+  flex: 0 0 44px;
+  height: 44px;
+  border-radius: var(--radius-pill);
+  background: var(--soft);
+  color: var(--brand-dark);
+  font-size: 0.8125rem;
+}
+.advisor-person-header h3 {
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+.conversation-card .advisor-person-header p {
+  color: var(--muted);
+  font-size: 0.6875rem;
+  margin-top: 3px;
+}
+.advisor-person-meta {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-1);
+  margin-block: var(--space-1);
+  color: var(--muted);
+  font-size: 0.6875rem;
+}
+.advisor-booking {
+  border-top: 1px solid var(--line);
+  padding-top: var(--space-2);
+  margin-top: var(--space-2);
+}
+.conversation-card .advisor-booking > p {
+  font-size: 0.6875rem;
+  color: var(--muted);
+}
+.advisor-slots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-block: var(--space-1) var(--space-2);
+}
+.advisor-slots button {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  padding: 7px 10px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.6875rem;
+}
+.advisor-slots button[aria-pressed="true"] {
+  background: var(--soft);
+  border-color: var(--brand);
+  color: var(--brand-dark);
+}
+.conversation-card .advisor-booking-feedback {
+  font-size: 0.75rem;
+  color: var(--brand-dark);
+}
+
+.advisor-person-compact .advisor-person-header {
+  width: 100%;
+}
+.advisor-person-compact .advisor-person-header > div {
+  flex: 1;
+  min-width: 0;
+}
+.advisor-person-compact .advisor-person-header > button {
+  flex-shrink: 0;
+}
+.advisor-booking-dialog {
+  width: min(460px, calc(100% - var(--space-4)));
+  max-height: calc(100dvh - var(--space-4));
+  overflow-y: auto;
+  margin: auto;
+  padding: var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow);
+}
+.advisor-booking-dialog::backdrop {
+  background: var(--overlay-backdrop);
+  backdrop-filter: blur(var(--overlay-blur));
+}
+.advisor-dialog-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+.advisor-dialog-header h2 {
+  font-size: 1.25rem;
+}
+.advisor-dialog-header p,
+.advisor-time-label {
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+.advisor-dialog-header p {
+  margin-top: var(--space-1);
+}
+.advisor-dialog-close {
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 1.5rem;
+  line-height: 1;
+  padding: var(--space-1);
+}
+.advisor-time-label {
+  margin-top: var(--space-3);
+}
+.advisor-booking-dialog .advisor-slots button {
+  font-size: 0.8125rem;
+  padding: var(--space-1) var(--space-2);
+}
+.advisor-booking-dialog > .button {
+  margin-top: var(--space-3);
+}
+.advisor-booking-dialog > .conversation-card-note {
+  font-size: 0.75rem;
+}

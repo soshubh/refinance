@@ -1,0 +1,92 @@
+.test-shell.chat-main {
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--bg);
+}
+.test-thread {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  width: min(100%, var(--chat-width));
+  margin-inline: auto;
+}
+.test-turn {
+  min-width: 0;
+  max-width: 88%;
+}
+.test-turn.user {
+  align-self: flex-end;
+  max-width: 74%;
+}
+.test-turn .chat-message {
+  max-width: 100%;
+  width: fit-content;
+}
+.test-turn > .conversation-card,
+.test-turn > .document-upload-input {
+  margin-top: var(--space-2);
+}
+.test-thread + .chat-suggestions {
+  margin-top: var(--space-2);
+}
+.test-composer {
+  flex-shrink: 0;
+}
+/* Keep completed attachments and dashboard details on the existing surface. */
+.test-shell .document-receipt {
+  background: transparent;
+  border: 0;
+  padding: var(--space-1) 0;
+}
+.test-shell .account-panel .conversation-card {
+  background: transparent;
+  border: 0;
+  padding-inline: 0;
+}
+@media (max-width: 600px) {
+  .test-turn {
+    max-width: 100%;
+  }
+}
+.test-booking-history {
+  list-style: none;
+  padding: 0;
+  margin-top: var(--space-2);
+}
+.test-booking-history li {
+  display: grid;
+  gap: var(--space-1);
+  padding-block: var(--space-2);
+  border-bottom: 1px solid var(--line);
+}
+.test-booking-history li:last-child {
+  border-bottom: 0;
+}
+.test-booking-history strong {
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+.test-booking-history span,
+.test-booking-history small {
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+.test-history-table {
+  margin-top: var(--space-2);
+  overflow-x: auto;
+}
+.test-history-table table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 0.8125rem;
+}
+.test-history-table th,
+.test-history-table td {
+  padding: var(--space-2);
+  border-bottom: 1px solid var(--line);
+}
+.test-history-table th {
+  font-weight: 500;
+  color: var(--muted);
+}

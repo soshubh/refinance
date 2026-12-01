@@ -22,6 +22,9 @@
   --radius-sm: .75rem;
   --radius-md: 1.25rem;
   --radius-lg: 2rem;
+  --overlay-backdrop: color-mix(in srgb, var(--bg) 65%, transparent);
+  --overlay-blur: 12px;
+  --scrollbar-thumb: color-mix(in srgb, var(--muted) 30%, transparent);
   --shadow: 0 16px 48px #211a3008;
   --header-height: 80px;
   --hero-accent: #ffffff;
@@ -42,7 +45,8 @@
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
-html { scroll-behavior: smooth; scroll-padding-top: calc(var(--header-height) + var(--space-3)); }
+html { scroll-behavior: smooth; scroll-padding-top: calc(var(--header-height) + var(--space-3)); overscroll-behavior: none; }
+body { overscroll-behavior: none; }
 body { margin: 0; font: 1rem/1.6 var(--font-sans); color: var(--ink); background: var(--bg); }
 button, input { font: inherit; }
 a { color: inherit; text-underline-offset: 4px; }
@@ -293,7 +297,7 @@ output { color: var(--footer-bg); white-space: nowrap; font-weight: 600; }
 .footer-links a:hover { color: var(--footer-text); text-decoration: underline; }
 .footer-bottom { padding-top: var(--space-4); border-top: 1px solid #ffffff25; color: var(--footer-muted); font-size: .875rem; }
 dialog { width: min(480px,calc(100% - 32px)); padding: var(--space-4); border: 1px solid var(--line); border-radius: var(--radius-md); color: var(--ink); }
-dialog::backdrop { background: #19112488; }
+dialog::backdrop { background: var(--overlay-backdrop); backdrop-filter: blur(var(--overlay-blur)); }
 dialog h2 { font-size: 1.75rem; }
 dialog p { margin-block: var(--space-2) var(--space-3); }
 dialog .actions { justify-content: flex-end; }
@@ -852,3 +856,8 @@ dialog .actions { justify-content: flex-end; }
 .testimonials-carousel .testimonial-profile { min-width: 0; }
 .testimonials-carousel .testimonial-profile strong { font-size: 1rem; line-height: 1.35; }
 .testimonials-carousel .testimonial-role { font-size: .875rem; line-height: 1.4; }
+
+* { scrollbar-width: thin; scrollbar-color: var(--scrollbar-thumb) transparent; }
+*::-webkit-scrollbar { width: 6px; height: 6px; }
+*::-webkit-scrollbar-track { background: transparent; }
+*::-webkit-scrollbar-thumb { background: var(--scrollbar-thumb); border-radius: var(--radius-pill); }

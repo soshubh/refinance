@@ -1,0 +1,17 @@
+.published-stories-turn { width: 100%; max-width: var(--chat-reply-width); margin-bottom: var(--space-3); display: grid; gap: var(--space-3); }
+.published-stories-turn > .chat-message { margin: 0; }
+.published-story-track { display: flex; gap: var(--space-2); min-width: 0; width: 100%; max-width: 100%; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; padding-bottom: var(--space-1); }
+.published-story-track article { flex: 0 0 min(82%, 300px); min-width: 0; scroll-snap-align: start; display: flex; flex-direction: column; gap: var(--space-1); padding: var(--space-2); border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--surface); }
+.published-story-track h4 { font-size: .875rem; font-weight: 500; }
+.published-story-track article p { font-size: .8125rem; color: var(--muted); line-height: 1.6; }
+.published-story-track small { margin-top: auto; padding-top: var(--space-1); color: var(--muted); font-size: .6875rem; }
+.published-story-track:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; border-radius: var(--radius-sm); }
+.test-turn > .published-story-track { margin-top: var(--space-3); }
+
+.published-story-actions.chat-suggestions { width: 100%; margin: 0; }
+.test-turn > .published-story-actions { margin-top: var(--space-3); }
+.published-story-track .profile-avatar { width: var(--space-5); height: var(--space-5); display: grid; place-items: center; border-radius: 50%; background: var(--surface-tint, var(--surface)); color: var(--brand); font-weight: 600; }
+.published-story-track dl { display: grid; gap: var(--space-1); font-size: .8125rem; }
+.published-story-track dt { color: var(--muted); }
+.published-story-track dd { margin: 0; }
+.published-story-track a { color: var(--brand); font-size: .8125rem; }
