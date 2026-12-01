@@ -48,7 +48,7 @@ export default function Chat() {
   const [sessionReady, setSessionReady] = useState(false);
   const guardedRoute = useRef(null);
   useEffect(() => {
-    if (!sessionReady || contact || pathname === "/chat") return;
+    if (!sessionReady || contact || ["/chat", "/chat/documents"].includes(pathname)) return;
     if (guardedRoute.current === pathname) return;
     guardedRoute.current = pathname;
     const destination = pathname;
@@ -136,7 +136,7 @@ export default function Chat() {
       sessionStorage.setItem(SESSION_KEY, JSON.stringify(details));
     } catch {}
   }
-  function startLogin(action, optional = false) {
+  function startLogin(action, optional = false, purpose = "view your comparison") {
     deferredAction.current = action;
     loginState.current = { phase: "phone", optional };
     setFollowups(optional ? ["Skip for now"] : []);
@@ -146,7 +146,7 @@ export default function Chat() {
         role: "assistant",
         text: optional
           ? "You can log in now or skip for now. What is your phone number, including the country code?"
-          : "Log in to view your comparison. What is your phone number, including the country code?",
+          : `Log in to ${purpose}. What is your phone number, including the country code?`,
       },
     ]);
   }
@@ -196,6 +196,17 @@ export default function Chat() {
   }, [messages]);
   const { documents, removeDocument, replaceDocument, addDocument } =
     useChatDocuments(messages, []);
+  function withDocumentLogin(upload) {
+    if (contact) {
+      upload();
+      return;
+    }
+    router.push("/chat");
+    startLogin(() => {
+      upload();
+      router.push("/chat/documents");
+    }, false, "upload your document");
+  }
   const handleBooking = useCallBooking({
     setMessages,
     setFollowups,
@@ -414,10 +425,6 @@ export default function Chat() {
           documentsOpen={documentsOpen}
           dashboardOpen={dashboardOpen}
           onDocuments={() => {
-            if (!contact) {
-              startLogin(() => setDocumentsOpen(true));
-              return;
-            }
             setDashboardOpen(false);
             setProfileSummaryOpen(false);
             setDocumentsOpen(true);
@@ -470,8 +477,8 @@ export default function Chat() {
           <ChatDashboard
             bookings={demoBookings}
             documents={documents}
-            onUpload={addDocument}
-            onReplace={replaceDocument}
+            onUpload={(type, file) => withDocumentLogin(() => addDocument(type, file))}
+            onReplace={(id, file) => withDocumentLogin(() => replaceDocument(id, file))}
             onDelete={removeDocument}
             profile={profile}
             messages={messages.map((message) => ({
@@ -492,13 +499,13 @@ export default function Chat() {
             sampleDocuments={documents.map((document) => document.name)}
           />
         )}
-        {contact && documentsOpen && (
+        {documentsOpen && (
           <ChatDocuments
             profile={profile}
-            onUpload={addDocument}
+            onUpload={(type, file) => withDocumentLogin(() => addDocument(type, file))}
             documents={documents}
             onDelete={removeDocument}
-            onReplace={replaceDocument}
+            onReplace={(id, file) => withDocumentLogin(() => replaceDocument(id, file))}
           />
         )}
         <header className="chat-topbar">

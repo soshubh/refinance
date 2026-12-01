@@ -61,7 +61,7 @@ export default function DocumentGroups({
           findDocument(documents, item),
         ).length;
         return (
-          <details className="document-group" key={group.id}>
+          <details className="document-group" key={group.id} open>
             <summary>
               <strong>{group.name}</strong>
               <span
