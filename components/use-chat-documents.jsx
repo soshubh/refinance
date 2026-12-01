@@ -9,16 +9,30 @@ export default function useChatDocuments(messages, samples = []) {
   async function attach(id, file, commit) {
     if (active.current.has(id)) return;
     active.current.add(id);
-    setTransfers(current => ({ ...current, [id]: { status: "uploading" } }));
+    const duration = 5000;
+    const started = performance.now();
+    const updateProgress = () => {
+      const elapsed = Math.min(performance.now() - started, duration);
+      setTransfers(current => ({ ...current, [id]: {
+        status: "uploading",
+        progress: Math.min(99, Math.floor(elapsed / duration * 100)),
+        secondsLeft: Math.ceil((duration - elapsed) / 1000),
+      } }));
+    };
+    updateProgress();
+    const ticker = setInterval(updateProgress, 100);
     try {
       // Files stay local in this prototype. Read the file before marking it ready.
       // Keep feedback visible long enough to distinguish pending from completed.
-      await Promise.all([file.arrayBuffer(), new Promise(resolve => setTimeout(resolve, 600))]);
+      await Promise.all([file.arrayBuffer(), new Promise(resolve => setTimeout(resolve, duration))]);
+      clearInterval(ticker);
       commit();
       setTransfers(current => ({ ...current, [id]: { status: "ready" } }));
     } catch {
+      clearInterval(ticker);
       setTransfers(current => ({ ...current, [id]: { status: "error", error: "Couldn’t attach this file. Please try again." } }));
     } finally {
+      clearInterval(ticker);
       active.current.delete(id);
     }
   }

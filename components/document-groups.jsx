@@ -113,8 +113,8 @@ export default function DocumentGroups({
                     </div>
                     {existing?.status === "uploading" ? (
                       <div className="document-dropzone" role="status">
-                        <progress aria-label={`Uploading ${item.name}`} />
-                        <span>Uploading…</span>
+                        <progress max={100} value={existing.progress || 0} aria-label={`Uploading ${item.name}`} />
+                        <span>{existing.progress || 0}% · {existing.secondsLeft > 0 ? `${existing.secondsLeft}s remaining` : "Finishing…"}</span>
                       </div>
                     ) : existing ? (
                       <div className="workspace-document-actions">
