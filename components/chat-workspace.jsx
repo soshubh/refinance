@@ -1,40 +1,60 @@
 "use client";
-import { STARTER_OPTIONS } from "../../lib/predefined-chat.mjs";
-import ChatMessageText from "../../components/chat-message-text";
+import { usePathname, useRouter } from "next/navigation";
+import { STARTER_OPTIONS } from "../lib/predefined-chat.mjs";
+import ChatMessageText from "./chat-message-text";
 import { useEffect, useRef, useState } from "react";
-import { predefinedReply } from "../../lib/predefined-chat.mjs";
-import { normaliseBookingPhone } from "../../lib/call-booking.mjs";
-import useCallBooking from "../../components/use-call-booking";
-import ConversationCard from "../../components/refinance/conversation-card";
-import { EMPTY_PROFILE, isProfileRequest } from "../../lib/chat-assistant.mjs";
-import ChatProfileSummary from "../../components/chat-profile-summary";
-import ChatDashboard from "../../components/chat-dashboard";
-import useChatDocuments from "../../components/use-chat-documents";
-import ChatDocuments from "../../components/chat-documents";
-import ChatNavigation from "../../components/chat-navigation";
-import AccountPanel from "../../components/account-panel";
-import VoiceConversation from "../../components/voice-conversation";
-import ChatComposer from "../../components/chat-composer";
-import AttachmentPreview from "../../components/attachment-preview";
-import { SESSION_KEY } from "../../components/phone-form";
-import { prototypeLoginStep } from "../../lib/prototype-login.mjs";
+import { predefinedReply } from "../lib/predefined-chat.mjs";
+import { normaliseBookingPhone } from "../lib/call-booking.mjs";
+import useCallBooking from "./use-call-booking";
+import ConversationCard from "./refinance/conversation-card";
+import { EMPTY_PROFILE, isProfileRequest } from "../lib/chat-assistant.mjs";
+import ChatProfileSummary from "./chat-profile-summary";
+import ChatDashboard from "./chat-dashboard";
+import useChatDocuments from "./use-chat-documents";
+import ChatDocuments from "./chat-documents";
+import ChatNavigation from "./chat-navigation";
+import AccountPanel from "./account-panel";
+import VoiceConversation from "./voice-conversation";
+import ChatComposer from "./chat-composer";
+import AttachmentPreview from "./attachment-preview";
+import { SESSION_KEY } from "./phone-form";
+import { prototypeLoginStep } from "../lib/prototype-login.mjs";
 import {
   needsSignupForResult,
   nextIntakeQuestion,
-} from "../../lib/refinance-intake.mjs";
-import { publishedStoriesReply } from "../../lib/published-stories.mjs";
+} from "../lib/refinance-intake.mjs";
+import { publishedStoriesReply } from "../lib/published-stories.mjs";
 const welcome = {
   role: "assistant",
   text: "Hi, welcome to your fresh start.\nI can help you organise your refinancing journey. What would you like to work on first?",
 };
 const suggestions = STARTER_OPTIONS;
 export default function Chat() {
-  const [profileSummaryOpen, setProfileSummaryOpen] = useState(false);
-  const [dashboardOpen, setDashboardOpen] = useState(false);
-  const [documentsOpen, setDocumentsOpen] = useState(false);
+  const router = useRouter();
+  const pathname = usePathname();
+  const profileSummaryOpen = pathname === "/chat/profile-summary";
+  const dashboardOpen = pathname === "/chat/dashboard";
+  const documentsOpen = pathname === "/chat/documents";
+  const setView = (path, open) => {
+    if (open) router.push(path);
+    else if (pathname === path) router.push("/chat");
+  };
+  const setProfileSummaryOpen = (open) => setView("/chat/profile-summary", open);
+  const setDashboardOpen = (open) => setView("/chat/dashboard", open);
+  const setDocumentsOpen = (open) => setView("/chat/documents", open);
   const [accountView, setAccountView] = useState(null);
   const accountMenu = useRef(null);
   const [contact, setContact] = useState(null);
+  const [sessionReady, setSessionReady] = useState(false);
+  const guardedRoute = useRef(null);
+  useEffect(() => {
+    if (!sessionReady || contact || pathname === "/chat") return;
+    if (guardedRoute.current === pathname) return;
+    guardedRoute.current = pathname;
+    const destination = pathname;
+    router.replace("/chat");
+    startLogin(() => router.push(destination));
+  }, [sessionReady, contact, pathname, router]);
   const [demoBookings, setDemoBookings] = useState([]);
   const predefinedState = useRef({});
   const loginState = useRef({ phase: null });
@@ -86,6 +106,8 @@ export default function Chat() {
         setContact(saved);
     } catch {
       /* Browsing and intake remain available without session storage. */
+    } finally {
+      setSessionReady(true);
     }
   }, []);
   useEffect(() => {
@@ -431,7 +453,7 @@ export default function Chat() {
             end.current?.scrollIntoView({ block: "end" });
           }}
         />
-        {profileSummaryOpen && (
+        {contact && profileSummaryOpen && (
           <ChatProfileSummary
             onUpdate={(field, value) =>
               setProfile((current) => ({ ...current, [field]: value }))
@@ -444,7 +466,7 @@ export default function Chat() {
             }}
           />
         )}
-        {dashboardOpen && (
+        {contact && dashboardOpen && (
           <ChatDashboard
             bookings={demoBookings}
             documents={documents}
@@ -470,7 +492,7 @@ export default function Chat() {
             sampleDocuments={documents.map((document) => document.name)}
           />
         )}
-        {documentsOpen && (
+        {contact && documentsOpen && (
           <ChatDocuments
             profile={profile}
             onUpload={addDocument}
