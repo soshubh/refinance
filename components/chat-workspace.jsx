@@ -198,8 +198,7 @@ export default function Chat() {
     useChatDocuments(messages, []);
   function withDocumentLogin(upload) {
     if (contact) {
-      upload();
-      return;
+      return upload();
     }
     router.push("/chat");
     startLogin(() => {

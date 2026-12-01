@@ -15,7 +15,7 @@ export default function DocumentGroups({
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   function receive(file, item, existing) {
-    if (!file) return;
+    if (!file || existing?.status === "uploading") return;
     const problem = validateDocument(file);
     if (problem) {
       setError(problem);
@@ -24,7 +24,7 @@ export default function DocumentGroups({
     if (existing) onReplace(existing.id, file);
     else onUpload(item.id, file);
     setError("");
-    setNotice(`${file.name} attached.`);
+
   }
   function browse(item, existing) {
     target.current = { item, existing };
@@ -58,7 +58,7 @@ export default function DocumentGroups({
       </span>
       {documentGroups(profile).map((group) => {
         const count = group.items.filter((item) =>
-          findDocument(documents, item),
+          { const document = findDocument(documents, item); return document && !["uploading", "error"].includes(document.status); },
         ).length;
         return (
           <details className="document-group" key={group.id} open>
@@ -84,6 +84,7 @@ export default function DocumentGroups({
                   <div
                     key={item.id}
                     className="document-upload-row"
+                    aria-busy={existing?.status === "uploading"}
                     onDragOver={(event) => event.preventDefault()}
                     onDrop={(event) => {
                       event.preventDefault();
@@ -92,7 +93,11 @@ export default function DocumentGroups({
                   >
                     <div>
                       <h3>{item.name}</h3>
-                      {existing ? (
+                      {existing?.status === "uploading" ? (
+                        <p role="status">Uploading {existing.name}…</p>
+                      ) : existing?.status === "error" ? (
+                        <p role="alert" className="composer-error">{existing.error}</p>
+                      ) : existing ? (
                         <p className="document-uploaded-name">
                           <span
                             className="tracker-check is-complete"
@@ -106,7 +111,12 @@ export default function DocumentGroups({
                         <p>Not uploaded</p>
                       )}
                     </div>
-                    {existing ? (
+                    {existing?.status === "uploading" ? (
+                      <div className="document-dropzone" role="status">
+                        <progress aria-label={`Uploading ${item.name}`} />
+                        <span>Uploading…</span>
+                      </div>
+                    ) : existing ? (
                       <div className="workspace-document-actions">
                         <button
                           onClick={() => browse(item, existing)}

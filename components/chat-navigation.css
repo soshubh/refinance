@@ -439,3 +439,4 @@
 .workspace-login-button:hover { background: var(--sidebar-hover-bg); }
 .workspace-account-label { min-width: 0; }
 .workspace-account-label small { display: block; margin-top: var(--space-1); color: var(--muted); font-size: .6875rem; overflow-wrap: anywhere; }
+.document-dropzone progress { width: var(--space-5); height: var(--space-1); accent-color: var(--brand); }
