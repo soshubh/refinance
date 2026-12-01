@@ -1,16 +1,17 @@
 "use client";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import ChatProfileSummary from "../../../components/chat-profile-summary";
-import ChatDashboard from "../../../components/chat-dashboard";
-import useChatDocuments from "../../../components/use-chat-documents";
-import ChatDocuments from "../../../components/chat-documents";
-import ChatNavigation from "../../../components/chat-navigation";
-import AccountPanel from "../../../components/account-panel";
-import ChatComposer from "../../../components/chat-composer";
-import VoiceConversation from "../../../components/voice-conversation";
-import AttachmentPreview from "../../../components/attachment-preview";
-import ConversationCard from "../../../components/refinance/conversation-card";
-import AdvisorCards from "../../../components/refinance/advisor-cards";
+import ChatProfileSummary from "./chat-profile-summary";
+import ChatDashboard from "./chat-dashboard";
+import useChatDocuments from "./use-chat-documents";
+import ChatDocuments from "./chat-documents";
+import ChatNavigation from "./chat-navigation";
+import AccountPanel from "./account-panel";
+import ChatComposer from "./chat-composer";
+import VoiceConversation from "./voice-conversation";
+import AttachmentPreview from "./attachment-preview";
+import ConversationCard from "./refinance/conversation-card";
+import AdvisorCards from "./refinance/advisor-cards";
 import {
   QuickAnswerChoices,
   DocumentReview,
@@ -19,16 +20,16 @@ import {
   NextStepCard,
   ApplicationStatus,
   AdvisorHandoff,
-} from "../../../components/refinance/conversation-extras";
-import "../../../components/refinance/conversation-extras.css";
+} from "./refinance/conversation-extras";
+import "./refinance/conversation-extras.css";
 import {
   INITIAL_PROFILE,
   SAMPLE_LOAN,
-} from "../../../lib/refinance-prototype.mjs";
-import { buildCard } from "../../../lib/chat-assistant.mjs";
-import "./test.css";
-import { isProfileRequest } from "../../../lib/chat-assistant.mjs";
-import { testActionReply } from "../../../lib/test-conversation-actions.mjs";
+} from "../lib/refinance-prototype.mjs";
+import { buildCard } from "../lib/chat-assistant.mjs";
+import "../app/chat/test/test.css";
+import { isProfileRequest } from "../lib/chat-assistant.mjs";
+import { testActionReply } from "../lib/test-conversation-actions.mjs";
 const SAMPLE_PROFILE = {
   ...INITIAL_PROFILE,
   ...SAMPLE_LOAN,
@@ -158,9 +159,18 @@ export default function TestConversation() {
     ]),
   );
   const [stage, setStage] = useState(steps.length - 1);
-  const [profileSummaryOpen, setProfileSummaryOpen] = useState(false);
-  const [dashboardOpen, setDashboardOpen] = useState(false);
-  const [documentsOpen, setDocumentsOpen] = useState(false);
+  const router = useRouter();
+  const pathname = usePathname();
+  const profileSummaryOpen = pathname === "/chat/test/profile-summary";
+  const dashboardOpen = pathname === "/chat/test/dashboard";
+  const documentsOpen = pathname === "/chat/test/documents";
+  const setView = (path, open) => {
+    if (open) router.push(path);
+    else if (pathname === path) router.push("/chat/test");
+  };
+  const setProfileSummaryOpen = open => setView("/chat/test/profile-summary", open);
+  const setDashboardOpen = open => setView("/chat/test/dashboard", open);
+  const setDocumentsOpen = open => setView("/chat/test/documents", open);
   const [accountView, setAccountView] = useState(null);
   const [contact, setContact] = useState({ name: "", email: "", phone: "" });
   const accountMenu = useRef(null);
