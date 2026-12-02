@@ -1,5 +1,7 @@
 "use client";
 import { usePathname, useRouter } from "next/navigation";
+import { calculateRefinanceSavings } from "../lib/refinance-savings.mjs";
+import { validateJourneyForm } from "../lib/journey-form.mjs";
 import { STARTER_OPTIONS } from "../lib/predefined-chat.mjs";
 import ChatMessageText from "./chat-message-text";
 import { useEffect, useRef, useState } from "react";
@@ -29,38 +31,55 @@ const welcome = {
   text: "Hi, welcome to your fresh start.\nI can help you organise your refinancing journey. What would you like to work on first?",
 };
 const suggestions = STARTER_OPTIONS;
-export default function Chat() {
+export default function Chat({
+  basePath = "/chat",
+  exampleProfile = null,
+  exampleContact = null,
+}) {
   const router = useRouter();
   const pathname = usePathname();
-  const profileSummaryOpen = pathname === "/chat/profile-summary";
-  const dashboardOpen = pathname === "/chat/dashboard";
-  const documentsOpen = pathname === "/chat/documents";
+  const profileSummaryOpen = pathname === `${basePath}/profile-summary`;
+  const dashboardOpen = pathname === `${basePath}/dashboard`;
+  const documentsOpen = pathname === `${basePath}/documents`;
   const setView = (path, open) => {
     if (open) router.push(path);
-    else if (pathname === path) router.push("/chat");
+    else if (pathname === path) router.push(basePath);
   };
-  const setProfileSummaryOpen = (open) => setView("/chat/profile-summary", open);
-  const setDashboardOpen = (open) => setView("/chat/dashboard", open);
-  const setDocumentsOpen = (open) => setView("/chat/documents", open);
+  const setProfileSummaryOpen = (open) =>
+    setView(`${basePath}/profile-summary`, open);
+  const setDashboardOpen = (open) => setView(`${basePath}/dashboard`, open);
+  const setDocumentsOpen = (open) => setView(`${basePath}/documents`, open);
   const [accountView, setAccountView] = useState(null);
   const accountMenu = useRef(null);
   const [contact, setContact] = useState(null);
   const [sessionReady, setSessionReady] = useState(false);
+  const [exampleDetails, setExampleDetails] = useState(exampleProfile);
+  const [profile, setProfile] = useState(EMPTY_PROFILE);
+  const exampleMode =
+    !!exampleDetails &&
+    profileSummaryOpen &&
+    !Object.values(profile).some((value) => value != null && value !== "");
   const guardedRoute = useRef(null);
   useEffect(() => {
-    if (!sessionReady || contact || ["/chat", "/chat/documents"].includes(pathname)) return;
+    if (
+      !sessionReady ||
+      contact ||
+      exampleMode ||
+      [basePath, `${basePath}/documents`].includes(pathname)
+    )
+      return;
     if (guardedRoute.current === pathname) return;
     guardedRoute.current = pathname;
     const destination = pathname;
-    router.replace("/chat");
+    router.replace(basePath);
     startLogin(() => router.push(destination));
-  }, [sessionReady, contact, pathname, router]);
+  }, [sessionReady, contact, pathname, router, basePath, exampleMode]);
   const [demoBookings, setDemoBookings] = useState([]);
   const predefinedState = useRef({});
+  const activeForm = useRef(null);
   const loginState = useRef({ phase: null });
   const deferredAction = useRef(null);
   const guestStorageReady = useRef(false);
-  const [profile, setProfile] = useState(EMPTY_PROFILE);
   const [voiceOpen, setVoiceOpen] = useState(false);
   const pending = false;
   const [followups, setFollowups] = useState([]);
@@ -136,7 +155,12 @@ export default function Chat() {
       sessionStorage.setItem(SESSION_KEY, JSON.stringify(details));
     } catch {}
   }
-  function startLogin(action, optional = false, purpose = "view your comparison") {
+  function startLogin(
+    action,
+    optional = false,
+    purpose = "view your comparison",
+    signup = false,
+  ) {
     deferredAction.current = action;
     loginState.current = { phase: "phone", optional };
     setFollowups(optional ? ["Skip for now"] : []);
@@ -144,25 +168,84 @@ export default function Chat() {
       ...current,
       {
         role: "assistant",
+        card: { type: "contact-login", phase: "phone" },
         text: optional
-          ? "You can log in now or skip for now. What is your phone number, including the country code?"
-          : `Log in to ${purpose}. What is your phone number, including the country code?`,
+          ? "You can log in now or skip for now. Enter your contact number below."
+          : `${signup ? "Sign up or log in" : "Log in"} to ${purpose}. Enter your contact number below.`,
       },
     ]);
   }
   function showResult(result) {
+    const card = ["journey-form", "calculator"].includes(result.card?.type)
+      ? { ...result.card, id: crypto.randomUUID() }
+      : result.card;
+    activeForm.current = ["journey-form", "calculator"].includes(card?.type)
+      ? card.id
+      : null;
     setMessages((current) => [
       ...current,
-      { role: "assistant", text: result.reply, card: result.card },
+      { role: "assistant", text: result.reply, card },
     ]);
     setFollowups(result.suggestions);
   }
-  function applyPredefined(value) {
+  function continueSavings(card, loan, scenario) {
+    if (
+      activeForm.current !== card.id ||
+      !calculateRefinanceSavings(loan, scenario)
+    )
+      return false;
+    activeForm.current = null;
+    setMessages((current) => [
+      ...current,
+      { role: "user", text: "Continue with this savings scenario" },
+    ]);
+    applyPredefined("Continue to eligibility", {
+      ...profile,
+      ...loan,
+      refinanceScenario: scenario,
+    });
+    return true;
+  }
+  function submitGroup(card, values) {
+    if (activeForm.current !== card.id) return false;
+    const result = validateJourneyForm(card.section, values, profile);
+    if (!result.valid) return false;
+    activeForm.current = null;
+    setMessages((current) => [
+      ...current,
+      {
+        role: "user",
+        text: `${card.section === "A" ? "Eligibility" : card.section === "B" ? "Current loan" : "Profile"} details submitted`,
+      },
+    ]);
+    applyPredefined("Continue", result.profile);
+    return true;
+  }
+  function applyPredefined(
+    value,
+    activeProfile = profile,
+    signedIn = !!contact,
+  ) {
     const wasIntake = predefinedState.current.intake;
-    const result = predefinedReply(value, profile, predefinedState.current);
+    const result = predefinedReply(
+      value,
+      activeProfile,
+      predefinedState.current,
+      { loggedIn: signedIn, grouped: true },
+    );
     predefinedState.current = result.state;
     setProfile(result.profile);
-    if (!contact && needsSignupForResult(result.card)) {
+    if (result.requiresLogin) {
+      activeForm.current = null;
+      startLogin(
+        () => applyPredefined("Continue", result.profile, true),
+        false,
+        "continue your refinance journey",
+        true,
+      );
+      return result;
+    }
+    if (!signedIn && needsSignupForResult(result.card)) {
       startLogin(() => showResult(result));
       return result;
     }
@@ -200,11 +283,15 @@ export default function Chat() {
     if (contact) {
       return upload();
     }
-    router.push("/chat");
-    startLogin(() => {
-      upload();
-      router.push("/chat/documents");
-    }, false, "upload your document");
+    router.push(basePath);
+    startLogin(
+      () => {
+        upload();
+        router.push(`${basePath}/documents`);
+      },
+      false,
+      "upload your document",
+    );
   }
   const handleBooking = useCallBooking({
     setMessages,
@@ -234,7 +321,17 @@ export default function Chat() {
                 ? `Phone ending ${value.replace(/\D/g, "").slice(-4)}`
                 : value,
         },
-        { role: "assistant", text: result.reply },
+        {
+          role: "assistant",
+          text: result.reply,
+          card: result.state.phase
+            ? {
+                type: "contact-login",
+                phase: result.state.phase,
+                phone: result.state.phone,
+              }
+            : null,
+        },
       ]);
       setFollowups(result.suggestions || []);
       if (result.cancelled) {
@@ -306,7 +403,17 @@ export default function Chat() {
       loginState.current = result.state;
       setMessages((current) => [
         ...current,
-        { role: "assistant", text: result.reply },
+        {
+          role: "assistant",
+          text: result.reply,
+          card: result.state.phase
+            ? {
+                type: "contact-login",
+                phase: result.state.phase,
+                phone: result.state.phone,
+              }
+            : null,
+        },
       ]);
       setFollowups([]);
       return;
@@ -315,6 +422,10 @@ export default function Chat() {
     const history = [...messages, { role: "user", text: value, attachments }];
     setMessages(history);
     setQuery("");
+    if (/^open documents$/i.test(value)) {
+      setDocumentsOpen(true);
+      return;
+    }
     const published = publishedStoriesReply(value);
     if (published) {
       setMessages([
@@ -345,7 +456,7 @@ export default function Chat() {
     <div className="chat-shell">
       <main className="chat-main chat-workspace">
         <ChatNavigation
-          loggedIn={!!contact}
+          loggedIn={!!contact || exampleMode}
           accountControl={
             contact ? (
               <details className="chat-profile" ref={accountMenu}>
@@ -459,12 +570,17 @@ export default function Chat() {
             end.current?.scrollIntoView({ block: "end" });
           }}
         />
-        {contact && profileSummaryOpen && (
+        {(contact || exampleMode) && profileSummaryOpen && (
           <ChatProfileSummary
+            isExample={exampleMode}
+            contact={exampleMode ? exampleContact : contact}
             onUpdate={(field, value) =>
-              setProfile((current) => ({ ...current, [field]: value }))
+              (exampleMode ? setExampleDetails : setProfile)((current) => ({
+                ...current,
+                [field]: value,
+              }))
             }
-            profile={profile}
+            profile={exampleMode ? exampleDetails : profile}
             onConversation={() => setProfileSummaryOpen(false)}
             onSend={(text) => {
               setProfileSummaryOpen(false);
@@ -476,8 +592,12 @@ export default function Chat() {
           <ChatDashboard
             bookings={demoBookings}
             documents={documents}
-            onUpload={(type, file) => withDocumentLogin(() => addDocument(type, file))}
-            onReplace={(id, file) => withDocumentLogin(() => replaceDocument(id, file))}
+            onUpload={(type, file) =>
+              withDocumentLogin(() => addDocument(type, file))
+            }
+            onReplace={(id, file) =>
+              withDocumentLogin(() => replaceDocument(id, file))
+            }
             onDelete={removeDocument}
             profile={profile}
             messages={messages.map((message) => ({
@@ -501,10 +621,14 @@ export default function Chat() {
         {documentsOpen && (
           <ChatDocuments
             profile={profile}
-            onUpload={(type, file) => withDocumentLogin(() => addDocument(type, file))}
+            onUpload={(type, file) =>
+              withDocumentLogin(() => addDocument(type, file))
+            }
             documents={documents}
             onDelete={removeDocument}
-            onReplace={(id, file) => withDocumentLogin(() => replaceDocument(id, file))}
+            onReplace={(id, file) =>
+              withDocumentLogin(() => replaceDocument(id, file))
+            }
           />
         )}
         <header className="chat-topbar">
@@ -631,7 +755,13 @@ export default function Chat() {
                 }}
                 tabIndex={-1}
                 className={
-                  ["published-stories", "similar-profiles"].includes(message.card?.type)
+                  [
+                    "published-stories",
+                    "similar-profiles",
+                    "journey-form",
+                    "calculator",
+                    "contact-login",
+                  ].includes(message.card?.type)
                     ? "published-stories-turn"
                     : `chat-message ${message.role}`
                 }
@@ -643,7 +773,13 @@ export default function Chat() {
                   {message.text && (
                     <p
                       className={
-                        ["published-stories", "similar-profiles"].includes(message.card?.type)
+                        [
+                          "published-stories",
+                          "similar-profiles",
+                          "journey-form",
+                          "calculator",
+                          "contact-login",
+                        ].includes(message.card?.type)
                           ? "chat-message assistant"
                           : undefined
                       }
@@ -657,6 +793,17 @@ export default function Chat() {
                   {message.card && (
                     <ConversationCard
                       card={message.card}
+                      active={
+                        message.card.type === "contact-login"
+                          ? index === messages.length - 1
+                          : message.card.id === activeForm.current
+                      }
+                      onContinueSavings={(loan, scenario) =>
+                        continueSavings(message.card, loan, scenario)
+                      }
+                      onSubmitGroup={(values) =>
+                        submitGroup(message.card, values)
+                      }
                       onSend={send}
                       disabled={pending}
                     />

@@ -1,0 +1,176 @@
+.savings-calculator {
+  width: 100%;
+  min-width: 0;
+}
+.savings-calculator h2 {
+  margin-bottom: var(--space-2);
+}
+.savings-calculator h3 {
+  font-size: 0.875rem;
+  font-weight: 600;
+  margin: 0;
+}
+.savings-calculator-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--space-3);
+}
+.savings-controls,
+.savings-results {
+  display: grid;
+  align-content: start;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.savings-results {
+  background: var(--bg);
+  padding: var(--space-2);
+  border-radius: var(--radius-md);
+}
+.savings-calculator header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+.savings-calculator label {
+  display: grid;
+  gap: var(--space-1);
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+.savings-calculator input:not([type="range"]) {
+  width: 100%;
+  min-width: 0;
+  padding: var(--space-1);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+}
+.savings-calculator input[type="range"] {
+  width: 100%;
+  accent-color: var(--brand);
+}
+.savings-calculator input:focus-visible,
+.savings-calculator button:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+.savings-currency {
+  display: flex;
+  padding: 3px;
+  border-radius: var(--radius-pill);
+  background: var(--color-control-neutral);
+}
+.savings-currency button {
+  border: 0;
+  border-radius: var(--radius-pill);
+  padding: var(--space-1);
+  background: transparent;
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+.savings-currency button[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--surface);
+}
+.savings-current-fields,
+.savings-sliders {
+  display: grid;
+  gap: var(--space-2);
+}
+.savings-current-emi {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-1);
+  background: var(--color-control-neutral);
+  border-radius: var(--radius-sm);
+  padding: var(--space-1);
+  font-size: 0.8125rem;
+}
+.savings-paths {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-1);
+}
+.savings-paths button {
+  padding: var(--space-1);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  font: inherit;
+  font-size: 0.75rem;
+}
+.savings-paths button[aria-pressed="true"] {
+  background: var(--soft);
+  border-color: var(--brand);
+  color: var(--brand);
+}
+.savings-calculator output {
+  color: var(--ink);
+  font-weight: 600;
+}
+.savings-calculator small {
+  font-size: 0.6875rem;
+  color: var(--muted);
+}
+.savings-results > header > span {
+  text-transform: uppercase;
+  font-size: 0.75rem;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+.savings-total {
+  font-size: clamp(1.75rem, 3vw, 3rem);
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.savings-highlights {
+  display: flex;
+  gap: var(--space-1);
+  flex-wrap: wrap;
+  font-size: 0.6875rem;
+  color: var(--brand-dark);
+}
+.savings-comparison {
+  display: grid;
+  gap: var(--space-2);
+}
+.savings-comparison > div {
+  display: grid;
+  gap: var(--space-1);
+}
+.savings-comparison dt {
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+.savings-comparison dd {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin: 0;
+  font-size: 0.875rem;
+}
+.savings-comparison del {
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+.savings-actions button {
+  width: 100%;
+  min-height: 44px;
+  padding: var(--space-1) var(--space-2);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--brand);
+  color: var(--surface);
+  font: inherit;
+  font-size: 0.8125rem;
+}
+@media (max-width: 760px) {
+  .savings-calculator-layout {
+    grid-template-columns: 1fr;
+  }
+}

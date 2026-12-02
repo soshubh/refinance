@@ -440,3 +440,7 @@
 .workspace-account-label { min-width: 0; }
 .workspace-account-label small { display: block; margin-top: var(--space-1); color: var(--muted); font-size: .6875rem; overflow-wrap: anywhere; }
 .document-dropzone progress { width: var(--space-5); height: var(--space-1); accent-color: var(--brand); }
+.profile-example-notice { margin-bottom: var(--space-2); padding: var(--space-2); color: var(--brand-dark); background: var(--soft); border: 1px solid var(--line); border-radius: var(--radius-sm); font-size: .8125rem; }
+.profile-extra-section { margin-top: var(--space-3); padding-top: var(--space-2); border-top: 1px solid var(--line); }
+.profile-extra-section > h3 { font-size: .9375rem; font-weight: 500; margin-bottom: var(--space-2); }
+.profile-extra-section h4 { font-size: .8125rem; font-weight: 500; margin-bottom: var(--space-1); color: var(--muted); }

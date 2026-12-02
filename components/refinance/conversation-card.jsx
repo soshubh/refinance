@@ -1,4 +1,7 @@
 "use client";
+import SavingsCalculator from "./savings-calculator";
+import ContactLoginCard from "./contact-login-card";
+import JourneyForm from "./journey-form";
 import SimilarProfilesCard from "./similar-profiles-card";
 import PublishedStoriesCard from "./published-stories-card";
 import ProfileSummaryCard from "./profile-summary-card";
@@ -13,9 +16,42 @@ const money = (value, currency) =>
     currency,
     maximumFractionDigits: 0,
   }).format(value);
-export default function ConversationCard({ card, onSend, disabled }) {
+export default function ConversationCard({
+  card,
+  onSend,
+  disabled,
+  onSubmitGroup,
+  onContinueSavings,
+  active,
+}) {
   if (!card) return null;
-  if (card.type === "similar-profiles") return <SimilarProfilesCard card={card} />;
+  if (card.type === "contact-login")
+    return <ContactLoginCard card={card} onSend={onSend} active={active} />;
+  if (card.type === "journey-form")
+    return (
+      <JourneyForm card={card} onSubmitGroup={onSubmitGroup} active={active} />
+    );
+  if (card.type === "calculator")
+    return (
+      <SavingsCalculator
+        profile={card.profile}
+        onSend={onSend}
+        onContinue={onContinueSavings}
+        active={active}
+      />
+    );
+  if (card.type === "review-status")
+    return (
+      <section className="conversation-card">
+        <h2>Lender review pending</h2>
+        <p>
+          No offers have been issued yet. Your lender will confirm eligibility,
+          rates and terms after reviewing your details and documents.
+        </p>
+      </section>
+    );
+  if (card.type === "similar-profiles")
+    return <SimilarProfilesCard card={card} />;
   if (card.type === "published-stories")
     return (
       <PublishedStoriesCard card={card} onSend={onSend} disabled={disabled} />

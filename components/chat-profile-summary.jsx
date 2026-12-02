@@ -2,13 +2,18 @@
 import ProfileSummaryCard from "./refinance/profile-summary-card";
 export default function ChatProfileSummary({
   profile,
+  contact,
+  isExample = false,
   onUpdate,
   onConversation,
   onSend,
 }) {
-  const hasDetails = Object.values(profile).some(
-    (value) => value !== null && value !== "" && value !== undefined,
-  );
+  const hasDetails = [
+    ...Object.values(profile),
+    contact?.phone,
+    contact?.name,
+    contact?.email,
+  ].some((value) => value !== null && value !== "" && value !== undefined);
   return (
     <section
       className="workspace-profile-summary"
@@ -18,9 +23,17 @@ export default function ChatProfileSummary({
         <h1 id="profile-summary-heading">Profile summary</h1>
       </header>
       <div className="workspace-profile-body">
+        {isExample && (
+          <p className="profile-example-notice" role="note">
+            Example profile · Fictional details for preview. Your captured
+            details take priority when available.
+          </p>
+        )}
         {hasDetails ? (
           <ProfileSummaryCard
             profile={profile}
+            contact={contact}
+            isExample={isExample}
             onSend={onSend}
             onUpdate={onUpdate}
           />

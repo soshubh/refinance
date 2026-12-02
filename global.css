@@ -2,6 +2,8 @@
 :root {
   --brand: #7028ef;
   --brand-dark: #541bc0;
+  --danger: #b42318;
+  --shadow-popover: 0 4px 16px #211a3014;
   --ink: #211a30;
   --muted: #655e73;
   --bg: #faf9fd;

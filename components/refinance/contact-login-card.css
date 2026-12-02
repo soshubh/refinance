@@ -1,0 +1,64 @@
+.contact-login-card {
+  width: 100%;
+}
+.contact-login-card form,
+.contact-login-card form > div:not(.contact-login-actions),
+.contact-number-fields > div {
+  display: grid;
+  gap: var(--space-1);
+}
+.contact-login-card form {
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+.contact-login-card form > .contact-number-fields {
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: var(--space-2);
+}
+.contact-login-card label {
+  font-size: 0.875rem;
+  color: var(--ink);
+  font-weight: 500;
+}
+.contact-login-card input,
+.contact-login-card select {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--ink);
+  padding: var(--space-1);
+  font: inherit;
+  font-size: 0.875rem;
+}
+.contact-input-error {
+  color: var(--danger);
+  font-size: 0.8125rem;
+}
+.contact-login-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+.contact-login-actions button {
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--brand);
+  color: var(--surface);
+  padding: var(--space-1) var(--space-2);
+  min-height: 44px;
+  font: inherit;
+  font-size: 0.875rem;
+}
+.contact-login-actions .contact-resend {
+  background: transparent;
+  color: var(--brand);
+}
+@media (max-width: 600px) {
+  .contact-login-card form > .contact-number-fields {
+    grid-template-columns: 1fr;
+  }
+}

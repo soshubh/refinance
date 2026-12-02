@@ -1,4 +1,5 @@
 "use client";
+import { calculateRefinanceSavings } from "../../lib/refinance-savings.mjs";
 import {
   INCOME_CURRENCY_OPTIONS,
   isIncomeCurrency,
@@ -10,11 +11,20 @@ import {
 } from "../../lib/profile-edit.mjs";
 const GROUPS = [
   [
+    "Contact details",
+    [
+      ["name", "Name"],
+      ["phone", "Phone number"],
+      ["email", "Email address"],
+    ],
+  ],
+  [
     "Your loan",
     [
       ["lender", "Lender"],
       ["balance", "Outstanding balance"],
       ["currency", "Loan currency"],
+      ["loanCountry", "Loan country"],
       ["rate", "Interest rate"],
       ["months", "Remaining tenure"],
       ["interestType", "Rate type"],
@@ -37,7 +47,7 @@ const GROUPS = [
       ["graduation", "Graduation"],
       ["employment", "Employment"],
       ["employer", "Employer"],
-      ["income", "Monthly income"],
+      ["annualIncome", "Annual compensation"],
       ["incomeCurrency", "Income currency"],
     ],
   ],
@@ -45,7 +55,10 @@ const GROUPS = [
     "Financial details",
     [
       ["credit", "Credit score"],
-      ["cosigner", "Co-signer"],
+      ["cosigner", "Cosigner"],
+      ["annualCosignerIncome", "Cosigner annual compensation"],
+      ["cosignerIncomeCurrency", "Cosigner salary currency"],
+      ["hasOtherLoans", "Other loan repayments"],
       ["repayment", "Payment history"],
     ],
   ],
@@ -55,9 +68,24 @@ function present(value) {
 }
 function formatValue(key, value, profile) {
   const numeric = Number(value);
-  if (["balance", "income"].includes(key) && Number.isFinite(numeric)) {
+  if (
+    [
+      "balance",
+      "income",
+      "annualIncome",
+      "annualCosignerIncome",
+      "otherEmi",
+    ].includes(key) &&
+    Number.isFinite(numeric)
+  ) {
     const currency =
-      key === "balance" ? profile.currency : profile.incomeCurrency;
+      key === "balance"
+        ? profile.currency
+        : key === "annualCosignerIncome"
+          ? profile.cosignerIncomeCurrency
+          : key === "otherEmi"
+            ? profile.otherEmiCurrency
+            : profile.incomeCurrency;
     return isIncomeCurrency(currency)
       ? new Intl.NumberFormat(currency === "INR" ? "en-IN" : "en-US", {
           style: "currency",
@@ -66,8 +94,8 @@ function formatValue(key, value, profile) {
         }).format(numeric)
       : new Intl.NumberFormat("en-US").format(numeric);
   }
-  if (key === "rate") return `${value}%`;
-  if (key === "months") return `${value} months`;
+  if (["rate", "scenarioRate"].includes(key)) return `${value}%`;
+  if (["months", "scenarioMonths"].includes(key)) return `${value} months`;
   return String(value);
 }
 function ProfileRow({ field, label, profile, onUpdate, disabled }) {
@@ -79,9 +107,14 @@ function ProfileRow({ field, label, profile, onUpdate, disabled }) {
   const options = {
     currency: ["USD", "INR"],
     incomeCurrency: INCOME_CURRENCY_OPTIONS,
+    cosignerIncomeCurrency: INCOME_CURRENCY_OPTIONS,
+    otherEmiCurrency: INCOME_CURRENCY_OPTIONS,
+    hasOtherLoans: ["Yes", "No"],
     employment: [
       "Employed",
       "Full-time",
+      "Offer in hand",
+      "Looking for a job",
       "Part-time",
       "Self-employed",
       "Studying",
@@ -195,13 +228,45 @@ function ProfileRow({ field, label, profile, onUpdate, disabled }) {
 }
 export default function ProfileSummaryCard({
   profile,
+  contact,
+  isExample = false,
   onSend,
   disabled,
   onUpdate,
 }) {
+  const shownProfile = {
+    ...profile,
+    ...(contact || {}),
+    annualIncome:
+      profile.income == null
+        ? null
+        : Math.round(profile.income * 12 * 100) / 100,
+    annualCosignerIncome:
+      profile.cosignerIncome == null
+        ? null
+        : Math.round(profile.cosignerIncome * 12 * 100) / 100,
+  };
+  const update = onUpdate
+    ? (field, value) => {
+        if (field === "annualIncome") onUpdate("income", value / 12);
+        else if (field === "annualCosignerIncome")
+          onUpdate("cosignerIncome", value / 12);
+        else onUpdate(field, value);
+      }
+    : undefined;
+  const scenario = profile.refinanceScenario;
+  const comparison = scenario
+    ? calculateRefinanceSavings(profile, scenario)
+    : null;
+  const money = (value) =>
+    new Intl.NumberFormat(profile.currency === "INR" ? "en-IN" : "en-US", {
+      style: "currency",
+      currency: profile.currency,
+      maximumFractionDigits: 0,
+    }).format(value);
   const groups = GROUPS.map(([name, fields]) => ({
     name,
-    fields: fields.filter(([key]) => present(profile[key])),
+    fields: fields.filter(([key]) => present(shownProfile[key])),
   })).filter((group) => group.fields.length);
   return (
     <section
@@ -212,7 +277,9 @@ export default function ProfileSummaryCard({
         <div>
           <h2>Your refinancing profile</h2>
           <p className="conversation-card-note">
-            Captured from our conversation.
+            {isExample
+              ? "A filled example of the details collected during refinancing."
+              : "Captured from our conversation."}
           </p>
         </div>
         <span className="response-card-tag">For your review</span>
@@ -238,8 +305,12 @@ export default function ProfileSummaryCard({
                   key={key}
                   field={key}
                   label={label}
-                  profile={profile}
-                  onUpdate={onUpdate}
+                  profile={shownProfile}
+                  onUpdate={
+                    ["name", "phone", "email"].includes(key)
+                      ? undefined
+                      : update
+                  }
                   disabled={disabled}
                 />
               ))}
@@ -247,6 +318,103 @@ export default function ProfileSummaryCard({
           </section>
         ))}
       </div>
+      {profile.liabilities?.length > 0 && (
+        <section className="profile-extra-section">
+          <h3>Other liabilities</h3>
+          <div className="profile-summary-groups">
+            {profile.liabilities.map((loan, index) => (
+              <section key={index}>
+                <h4>Liability {index + 1}</h4>
+                <dl>
+                  {[
+                    ["otherLoanType", "Loan type"],
+                    ["otherEmi", "Monthly EMI"],
+                    ["otherEmiCurrency", "EMI currency"],
+                    ["otherLoanCountry", "Country"],
+                  ].map(([field, label]) => (
+                    <ProfileRow
+                      key={field}
+                      field={field}
+                      label={label}
+                      profile={{
+                        otherLoanType: loan.type,
+                        otherEmi: loan.emi,
+                        otherEmiCurrency: loan.currency,
+                        otherLoanCountry: loan.country,
+                      }}
+                      disabled={disabled}
+                      onUpdate={
+                        onUpdate
+                          ? (field, value) => {
+                              const key = {
+                                otherLoanType: "type",
+                                otherEmi: "emi",
+                                otherEmiCurrency: "currency",
+                                otherLoanCountry: "country",
+                              }[field];
+                              onUpdate(
+                                "liabilities",
+                                profile.liabilities.map((entry, i) =>
+                                  i === index
+                                    ? { ...entry, [key]: value }
+                                    : entry,
+                                ),
+                              );
+                            }
+                          : undefined
+                      }
+                    />
+                  ))}
+                </dl>
+              </section>
+            ))}
+          </div>
+        </section>
+      )}
+      {scenario && (
+        <section className="profile-extra-section">
+          <h3>Selected refinance scenario</h3>
+          <dl>
+            {[
+              [
+                "Refinance path",
+                {
+                  USD: "Stay in USD",
+                  INR: "Stay in INR",
+                  CONVERT: "Convert to USD",
+                }[scenario.path] || scenario.path,
+              ],
+              ["Proposed annual rate", `${scenario.newRate}%`],
+              ["Proposed tenure", `${scenario.newMonths} months`],
+              ...(scenario.exchangeRate > 0
+                ? [
+                    [
+                      "Assumed exchange rate",
+                      `₹${scenario.exchangeRate} per USD`,
+                    ],
+                  ]
+                : []),
+              ...(comparison
+                ? [
+                    ["Estimated net savings", money(comparison.saving)],
+                    [
+                      "Estimated new monthly EMI",
+                      money(comparison.nextMonthly),
+                    ],
+                  ]
+                : []),
+            ].map(([label, value]) => (
+              <div key={label}>
+                <dt>{label}</dt>
+                <dd>{value}</dd>
+              </div>
+            ))}
+          </dl>
+          <p className="conversation-card-note">
+            Illustrative scenario, not a lender offer.
+          </p>
+        </section>
+      )}
       {!groups.length && !present(profile.goal) && (
         <p className="conversation-card-note">
           Your details will appear here as you share them.
@@ -257,12 +425,14 @@ export default function ProfileSummaryCard({
           className="response-primary-action"
           disabled={disabled}
           onClick={() =>
-            onSend(
-              "These captured details are correct. What is the next useful step?",
+            onSend?.(
+              isExample
+                ? "Check my eligibility"
+                : "These captured details are correct. What is the next useful step?",
             )
           }
         >
-          Confirm details →
+          {isExample ? "Start my own profile" : "Confirm details"}
         </button>
       </div>
     </section>

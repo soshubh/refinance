@@ -1,0 +1,211 @@
+.journey-form-card {
+  width: 100%;
+  min-width: 0;
+}
+.journey-form-card h2 {
+  margin-bottom: var(--space-2);
+}
+.journey-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3) var(--space-2);
+}
+.journey-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.journey-field-wide {
+  grid-column: 1 / -1;
+}
+.journey-field > label,
+.journey-field legend {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--ink);
+  padding: 0;
+  margin-bottom: var(--space-1);
+}
+.journey-field label span,
+.journey-field small {
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 400;
+  line-height: 1.5;
+}
+.journey-field input:not([type="radio"]) {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: var(--space-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.875rem;
+}
+.journey-field input:focus-visible,
+.journey-chips label:has(input:focus-visible) {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+.journey-chips {
+  display: flex;
+  gap: var(--space-1);
+  flex-wrap: wrap;
+}
+.journey-chips label {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 40px;
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+  font-size: 0.8125rem;
+}
+.journey-chips label.is-selected {
+  border-color: var(--brand);
+  color: var(--brand);
+  background: var(--soft);
+}
+.journey-chips input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+.journey-search {
+  position: relative;
+}
+.journey-search ul {
+  position: absolute;
+  z-index: 5;
+  top: 100%;
+  left: 0;
+  right: 0;
+  max-height: 240px;
+  overflow-y: auto;
+  list-style: none;
+  padding: var(--space-1);
+  margin: var(--space-1) 0 0;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-popover);
+}
+.journey-search li {
+  padding: var(--space-1);
+  font-size: 0.8125rem;
+  cursor: pointer;
+  border-radius: var(--radius-sm);
+}
+.journey-search li:hover,
+.journey-search li[aria-selected="true"] {
+  background: var(--soft);
+  color: var(--brand);
+}
+.journey-field .journey-field-error,
+.journey-field-error {
+  color: var(--danger);
+  font-size: 0.75rem;
+}
+.journey-field input[aria-invalid="true"] {
+  border-color: var(--danger);
+}
+.journey-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: var(--space-3);
+}
+.journey-form-actions button {
+  background: var(--brand);
+  color: var(--surface);
+  border: 0;
+  padding: var(--space-1) var(--space-3);
+  min-height: 44px;
+  border-radius: var(--radius-pill);
+  font: inherit;
+  cursor: pointer;
+}
+.journey-summary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+.journey-summary > div {
+  display: block;
+}
+.journey-summary dt {
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+.journey-summary dd {
+  margin: var(--space-1) 0 0;
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 600px) {
+  .journey-form-grid,
+  .journey-summary {
+    grid-template-columns: 1fr;
+  }
+  .journey-form-actions button {
+    width: 100%;
+  }
+}
+.journey-liabilities {
+  display: grid;
+  gap: var(--space-2);
+}
+.journey-liabilities header,
+.journey-liability header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-2);
+}
+.journey-liabilities h3,
+.journey-liabilities h4 {
+  font-size: 0.875rem;
+  font-weight: 500;
+  margin: 0;
+}
+.journey-liabilities header button {
+  border: 0;
+  background: transparent;
+  color: var(--brand);
+  font: inherit;
+  font-size: 0.8125rem;
+  min-height: 44px;
+}
+.journey-liability {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  padding: var(--space-2);
+}
+.journey-liability header {
+  margin-bottom: var(--space-2);
+}
+.journey-liability header button {
+  color: var(--danger);
+}
+.journey-liability {
+  padding: var(--space-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+}
+.journey-liability > header {
+  margin-bottom: var(--space-2);
+}
+.journey-liability header button {
+  color: var(--danger);
+}

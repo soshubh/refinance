@@ -37,7 +37,19 @@ export default function useCallBooking({
     const reply = (text, emphasis = []) => {
       setMessages((messages) => [
         ...messages,
-        { role: "assistant", text, reply: text, emphasis },
+        {
+          role: "assistant",
+          text,
+          reply: text,
+          emphasis,
+          card: ["phone", "otp"].includes(state.current.phase)
+            ? {
+                type: "contact-login",
+                phase: state.current.phase,
+                phone: state.current.phone,
+              }
+            : null,
+        },
       ]);
       return true;
     };
@@ -46,8 +58,11 @@ export default function useCallBooking({
       return reply("Call booking cancelled. What would you like help with?");
     }
     if (!current.phase || isCallBookingRequest(text)) {
-      if (prototype && contact?.prototypeLogin && contact.phone) {
-        state.current = { phase: "date", phone: contact.phone };
+      if (prototype) {
+        state.current = {
+          phase: "date",
+          phone: contact?.prototypeLogin ? contact.phone : null,
+        };
         const prompt = bookingDatePrompt();
         setFollowups(prompt.suggestions);
         return reply(prompt.reply);
